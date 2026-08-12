@@ -1,5 +1,6 @@
 package com.navigastro.backend.exception;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -9,6 +10,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice
+@Slf4j
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(NotFoundException.class)
@@ -50,8 +52,13 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.NOT_FOUND, "Kaynak bulunamadı");
     }
 
+    /**
+     * Beklenmeyen hatalar istemciye ayrıntı sızdırmadan 500 olarak döner; ama sunucu
+     * tarafında mutlaka loglanmalı — aksi halde hatanın izini sürmek imkânsız olur.
+     */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleUnexpected(Exception ex) {
+        log.error("Beklenmeyen hata", ex);
         return build(HttpStatus.INTERNAL_SERVER_ERROR, "Beklenmeyen bir hata oluştu");
     }
 

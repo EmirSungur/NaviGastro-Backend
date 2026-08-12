@@ -32,6 +32,7 @@ public class ProductService {
     private final TagRepository tagRepository;
     private final RestaurantService restaurantService;
 
+    @Transactional(readOnly = true)
     public List<ProductResponse> listForAdmin(UUID userId, String slug) {
         Restaurant restaurant = restaurantService.requireAdminAccess(userId, slug);
         return productRepository.findByRestaurantIdOrderBySortOrderAsc(restaurant.getId()).stream()

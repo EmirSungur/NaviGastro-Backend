@@ -16,6 +16,7 @@ import com.navigastro.backend.repository.SettingsRepository;
 import com.navigastro.backend.repository.TagRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Eski Supabase get_public_menu() RPC'sinin Java karşılığı: tek çağrıda restoranın
@@ -33,6 +34,7 @@ public class MenuService {
     private final AllergenRepository allergenRepository;
     private final TagRepository tagRepository;
 
+    @Transactional(readOnly = true)
     public PublicMenuResponse getPublicMenu(String slug, String token) {
         Restaurant restaurant = restaurantRepository.findBySlug(slug).orElse(null);
         if (restaurant == null) {
