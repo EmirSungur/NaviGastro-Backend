@@ -44,6 +44,9 @@ public class Category {
     @Column(name = "is_active", nullable = false)
     private Boolean isActive = true;
 
+    @Column(name = "is_wide", nullable = false)
+    private Boolean isWide = false;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 

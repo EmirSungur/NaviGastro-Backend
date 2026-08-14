@@ -56,6 +56,17 @@ public class TagService {
         tagRepository.delete(requireOwned(restaurant.getId(), tagId));
     }
 
+    @Transactional
+    public void reorder(UUID userId, String slug, List<UUID> orderedIds) {
+        Restaurant restaurant = restaurantService.requireAdminAccess(userId, slug);
+        int index = 0;
+        for (UUID id : orderedIds) {
+            Tag tag = requireOwned(restaurant.getId(), id);
+            tag.setSortOrder(index++);
+            tagRepository.save(tag);
+        }
+    }
+
     private Tag requireOwned(UUID restaurantId, UUID tagId) {
         return tagRepository
                 .findByIdAndRestaurantId(tagId, restaurantId)
