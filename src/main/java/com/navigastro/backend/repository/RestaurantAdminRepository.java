@@ -10,4 +10,8 @@ public interface RestaurantAdminRepository extends JpaRepository<RestaurantAdmin
     boolean existsByUserIdAndRestaurantId(UUID userId, UUID restaurantId);
 
     List<RestaurantAdmin> findByUserId(UUID userId);
+
+    List<RestaurantAdmin> findByUserIdIn(List<UUID> userIds);
+
+    void deleteByUserId(UUID userId);
 }
