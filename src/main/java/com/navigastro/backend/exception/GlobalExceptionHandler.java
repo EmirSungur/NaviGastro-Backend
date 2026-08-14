@@ -42,20 +42,13 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, message);
     }
 
-    /**
-     * Var olmayan bir statik kaynak (ör. silinmiş bir görsel) istendiğinde Spring bu
-     * istisnayı fırlatır. Aşağıdaki genel Exception yakalayıcısına düşerse 500 dönerdi;
-     * doğrusu 404.
-     */
+    /** Silinmiş bir görsel gibi var olmayan statik kaynak istenirse — genel handler'a düşüp 500 dönmesin diye ayrı. */
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ErrorResponse> handleNoResourceFound(NoResourceFoundException ex) {
         return build(HttpStatus.NOT_FOUND, "Kaynak bulunamadı");
     }
 
-    /**
-     * Beklenmeyen hatalar istemciye ayrıntı sızdırmadan 500 olarak döner; ama sunucu
-     * tarafında mutlaka loglanmalı — aksi halde hatanın izini sürmek imkânsız olur.
-     */
+    /** Beklenmeyen hatalar istemciye ayrıntı sızdırmadan 500 döner; sunucu tarafında mutlaka loglanmalı. */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleUnexpected(Exception ex) {
         log.error("Beklenmeyen hata", ex);

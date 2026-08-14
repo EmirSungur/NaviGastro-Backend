@@ -13,6 +13,7 @@ import com.navigastro.backend.repository.AllergenRepository;
 import com.navigastro.backend.repository.CategoryRepository;
 import com.navigastro.backend.repository.ProductRepository;
 import com.navigastro.backend.repository.TagRepository;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -80,12 +81,7 @@ public class ProductService {
                 .orElseThrow(() -> new NotFoundException("Ürün bulunamadı: " + productId));
     }
 
-    /**
-     * Eski Supabase şemasındaki check_product_allergen_ids / check_product_tag_ids /
-     * products_category_same_restaurant trigger ve FK kısıtlarının servis katmanındaki
-     * karşılığı: kategori, alerjen ve etiketlerin ürünle aynı restorana ait olduğu burada
-     * doğrulanır.
-     */
+    /** Kategori, alerjen ve etiketlerin ürünle aynı restorana ait olduğunu doğrular. */
     private void apply(Product product, UUID restaurantId, ProductRequest r) {
         if (r.categoryId() != null) {
             Category category = categoryRepository
@@ -103,6 +99,7 @@ public class ProductService {
         product.setPrice(r.price());
         product.setDiscountPrice(r.discountPrice());
         product.setImageUrl(r.imageUrl());
+        product.setGalleryUrls(r.galleryUrls() != null ? r.galleryUrls() : new ArrayList<>());
         product.setCalories(r.calories());
         product.setProteinG(r.proteinG());
         product.setCarbsG(r.carbsG());

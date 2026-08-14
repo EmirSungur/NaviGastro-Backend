@@ -10,11 +10,7 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-/**
- * Eski Supabase Auth + get_email_by_username() RPC'sinin karşılığı. Kullanıcı adı
- * bulunamasa da e-posta/şifre hatasıyla aynı genel mesaj döner — enumeration riskini
- * azaltmak için orijinal tasarımdaki davranış korunuyor.
- */
+/** Kullanıcı adı bulunamasa da e-posta/şifre hatasıyla aynı genel mesaj döner — enumeration riskini azaltmak için. */
 @Service
 @RequiredArgsConstructor
 public class AuthService {

@@ -9,11 +9,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ProductRepository extends JpaRepository<Product, UUID> {
 
-    /**
-     * Listeleme sorgularında alerjen ve etiketler tek seferde çekilir. Aksi halde
-     * her ürün için ayrı sorgu atılır (N+1) ve ürünler DTO'ya çevrilirken oturum
-     * kapalıysa LazyInitializationException alınır.
-     */
+    /** allergens/tags'i tek sorguda çeker — aksi halde N+1 ve DTO dönüşümünde LazyInitializationException riski var. */
     @EntityGraph(attributePaths = {"allergens", "tags"})
     List<Product> findByRestaurantIdOrderBySortOrderAsc(UUID restaurantId);
 

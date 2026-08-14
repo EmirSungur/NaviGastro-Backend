@@ -11,12 +11,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-/**
- * Eski Supabase Storage "menu-images" bucket'ının yerel disk karşılığı. Dosyalar
- * restaurants/{restaurantId}/{context}/{uuid}.jpg yapısında saklanır (orijinal
- * konvansiyonla aynı) — bir restoranın admini sadece kendi klasörüne yazabilir/silebilir,
- * bu kontrol burada (path prefix doğrulaması) ve çağıran controller'da (requireAdminAccess) yapılır.
- */
+/** Dosyalar restaurants/{restaurantId}/{context}/{uuid}.jpg altında saklanır; path prefix doğrulaması admini kendi klasörüne sınırlar. */
 @Service
 public class FileStorageService {
 

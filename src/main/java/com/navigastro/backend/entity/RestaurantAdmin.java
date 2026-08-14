@@ -12,12 +12,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/**
- * Bir kullanıcının bir restoranın admini olduğunu belirten üyelik kaydı
- * (restoran ↔ admin çoktan çoğa ilişkisi). Yetki kontrolü servis katmanında
- * bu tablo üzerinden yapılır — eski Supabase şemasındaki is_admin_of() RLS
- * fonksiyonunun karşılığıdır.
- */
+/** Kullanıcı ↔ restoran admin üyeliği (çoktan çoğa); yetki kontrolü servis katmanında bu tablo üzerinden yapılır. */
 @Entity
 @Table(
         name = "restaurant_admins",

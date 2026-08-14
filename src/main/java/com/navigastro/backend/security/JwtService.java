@@ -11,10 +11,7 @@ import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-/**
- * JWT üretimi/doğrulaması — domain iş mantığı değil, kimlik doğrulama alt yapısı
- * olduğu için `service` paketi yerine `security` altında tutulur.
- */
+/** JWT üretimi/doğrulaması — domain mantığı değil, bu yüzden `service` değil `security` paketinde. */
 @Service
 public class JwtService {
 

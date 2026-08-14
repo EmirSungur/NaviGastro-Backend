@@ -18,11 +18,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Eski Supabase get_public_menu() RPC'sinin Java karşılığı: tek çağrıda restoranın
- * herkese açık menü verisini (ayarlar + kategoriler + ürünler + alerjenler + etiketler)
- * birleştirir. qr_token asla response'a dahil edilmez (bkz. SettingsPublicResponse).
- */
+/** Tek çağrıda ayarlar + kategoriler + ürünler + alerjenler + etiketleri birleştirir; qr_token response'a hiç dahil edilmez. */
 @Service
 @RequiredArgsConstructor
 public class MenuService {

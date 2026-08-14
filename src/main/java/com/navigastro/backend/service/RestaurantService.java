@@ -12,11 +12,7 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-/**
- * Restoran erişim/yetki kontrollerinin merkezi yeri — eski Supabase şemasındaki
- * is_admin_of() RLS fonksiyonunun karşılığı. Diğer tüm domain servisleri (Category,
- * Product, Allergen, Tag, Settings) tenant kontrolü için requireAdminAccess'i çağırır.
- */
+/** Restoran erişim/yetki kontrollerinin merkezi yeri — diğer tüm domain servisleri tenant kontrolü için requireAdminAccess'i çağırır. */
 @Service
 @RequiredArgsConstructor
 public class RestaurantService {

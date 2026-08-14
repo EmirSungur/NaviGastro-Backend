@@ -28,10 +28,7 @@ public class SettingsService {
         return settings != null ? SettingsAdminResponse.from(settings) : null;
     }
 
-    /**
-     * Ayarlar satırı ilk kez "Kaydet"e basıldığında otomatik oluşur (restoran
-     * başına satır yoksa create, varsa update) — orijinal üründeki davranış.
-     */
+    /** Ayarlar satırı yoksa create, varsa update — ilk "Kaydet"te otomatik oluşur. */
     @Transactional
     public SettingsAdminResponse upsert(UUID userId, String slug, SettingsUpdateRequest request) {
         Restaurant restaurant = restaurantService.requireAdminAccess(userId, slug);
@@ -73,6 +70,7 @@ public class SettingsService {
         if (r.nameFont() != null) settings.setNameFont(r.nameFont());
         if (r.applyFontEverywhere() != null) settings.setApplyFontEverywhere(r.applyFontEverywhere());
         if (r.categoryCards() != null) settings.setCategoryCards(r.categoryCards());
+        if (r.cardGlow() != null) settings.setCardGlow(r.cardGlow());
         if (r.googleReviewUrl() != null) settings.setGoogleReviewUrl(r.googleReviewUrl());
         if (r.instagramUrl() != null) settings.setInstagramUrl(r.instagramUrl());
         if (r.tiktokUrl() != null) settings.setTiktokUrl(r.tiktokUrl());

@@ -19,7 +19,7 @@ public class TagService {
     private final TagRepository tagRepository;
     private final RestaurantService restaurantService;
 
-    /** Etiketler menüde her zaman herkese açıktır (orijinal "public read tags" politikası). */
+    /** Etiketler menüde her zaman herkese açıktır, auth gerektirmez. */
     public List<TagResponse> listPublic(UUID restaurantId) {
         return tagRepository.findByRestaurantIdOrderBySortOrderAsc(restaurantId).stream()
                 .map(TagResponse::from)

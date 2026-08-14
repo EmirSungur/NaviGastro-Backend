@@ -15,8 +15,10 @@ import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -26,13 +28,7 @@ import lombok.Setter;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/**
- * Ürünün alerjen/etiket ilişkileri (allergens, tags) kasıtlı olarak
- * tek yönlüdür (Allergen/Tag tarafında geri referans yok) — çift yönlü
- * ilişki hem gereksizdir (hiçbir servis "bu alerjeni kullanan ürünler"
- * sorgusunu entity graph üzerinden yapmıyor) hem de sonsuz döngü riskini
- * baştan ortadan kaldırır.
- */
+/** allergens/tags ilişkisi kasıtlı olarak tek yönlü — geri referans hiçbir yerde sorgulanmıyor, çift yönlü olması gereksiz döngü riski taşır. */
 @Entity
 @Table(name = "products")
 @Getter
@@ -69,6 +65,10 @@ public class Product {
 
     @Column(name = "image_url")
     private String imageUrl;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "gallery_urls", nullable = false)
+    private List<String> galleryUrls = new ArrayList<>();
 
     private Integer calories;
 
