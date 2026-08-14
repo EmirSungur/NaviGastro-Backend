@@ -31,8 +31,8 @@ public class AuthService {
             throw invalidCredentials();
         }
 
-        String token = jwtService.generateToken(user.getId());
-        return new LoginResponse(token, user.getId(), user.getEmail());
+        String token = jwtService.generateToken(user.getId(), user.getRole());
+        return new LoginResponse(token, user.getId(), user.getEmail(), user.getRole());
     }
 
     private BadCredentialsException invalidCredentials() {

@@ -7,7 +7,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -30,9 +29,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         if (header != null && header.startsWith("Bearer ")) {
             try {
-                UUID userId = jwtService.parseUserId(header.substring(7));
+                JwtService.AuthenticatedUser user = jwtService.parse(header.substring(7));
                 var authentication = new UsernamePasswordAuthenticationToken(
-                        userId.toString(), null, List.of(new SimpleGrantedAuthority("ROLE_ADMIN")));
+                        user.id().toString(),
+                        null,
+                        List.of(new SimpleGrantedAuthority(user.role().authority())));
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             } catch (JwtException | IllegalArgumentException ex) {
                 SecurityContextHolder.clearContext();
