@@ -84,6 +84,9 @@ public class Settings {
     @Column(name = "category_cards", nullable = false)
     private Boolean categoryCards = false;
 
+    @Column(name = "card_glow", nullable = false)
+    private Boolean cardGlow = true;
+
     @Column(name = "google_review_url")
     private String googleReviewUrl;
 

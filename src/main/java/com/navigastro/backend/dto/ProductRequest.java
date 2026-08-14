@@ -15,6 +15,7 @@ public record ProductRequest(
         @NotNull BigDecimal price,
         BigDecimal discountPrice,
         String imageUrl,
+        List<String> galleryUrls,
         List<UUID> allergenIds,
         List<UUID> tagIds,
         Boolean isActive,

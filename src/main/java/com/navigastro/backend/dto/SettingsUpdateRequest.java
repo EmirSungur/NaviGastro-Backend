@@ -20,6 +20,7 @@ public record SettingsUpdateRequest(
         String nameFont,
         Boolean applyFontEverywhere,
         Boolean categoryCards,
+        Boolean cardGlow,
         String googleReviewUrl,
         String instagramUrl,
         String tiktokUrl,
