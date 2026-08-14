@@ -6,7 +6,13 @@ import java.util.Map;
 import java.util.UUID;
 
 public record CategoryResponse(
-        UUID id, Map<String, String> name, String imageUrl, int sortOrder, boolean isActive, Instant createdAt) {
+        UUID id,
+        Map<String, String> name,
+        String imageUrl,
+        int sortOrder,
+        boolean isActive,
+        boolean isWide,
+        Instant createdAt) {
 
     public static CategoryResponse from(Category category) {
         return new CategoryResponse(
@@ -15,6 +21,7 @@ public record CategoryResponse(
                 category.getImageUrl(),
                 category.getSortOrder(),
                 category.getIsActive(),
+                category.getIsWide(),
                 category.getCreatedAt());
     }
 }

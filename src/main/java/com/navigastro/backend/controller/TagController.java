@@ -1,5 +1,6 @@
 package com.navigastro.backend.controller;
 
+import com.navigastro.backend.dto.ReorderRequest;
 import com.navigastro.backend.dto.TagRequest;
 import com.navigastro.backend.dto.TagResponse;
 import com.navigastro.backend.security.CurrentUser;
@@ -48,5 +49,11 @@ public class TagController {
     @DeleteMapping("/{tagId}")
     public void delete(Authentication authentication, @PathVariable String slug, @PathVariable UUID tagId) {
         tagService.delete(CurrentUser.id(authentication), slug, tagId);
+    }
+
+    @PostMapping("/reorder")
+    public void reorder(
+            Authentication authentication, @PathVariable String slug, @Valid @RequestBody ReorderRequest request) {
+        tagService.reorder(CurrentUser.id(authentication), slug, request.orderedIds());
     }
 }
