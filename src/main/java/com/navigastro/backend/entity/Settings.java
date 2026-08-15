@@ -117,6 +117,13 @@ public class Settings {
     @Column(name = "location_url")
     private String locationUrl;
 
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "welcome_images", nullable = false)
+    private List<String> welcomeImages = new ArrayList<>();
+
+    @Column(name = "welcome_slide_seconds", nullable = false)
+    private Integer welcomeSlideSeconds = 5;
+
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 

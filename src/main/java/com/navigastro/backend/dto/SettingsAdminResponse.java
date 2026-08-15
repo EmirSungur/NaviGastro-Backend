@@ -35,7 +35,9 @@ public record SettingsAdminResponse(
         String contactPhone,
         String contactPhone2,
         String contactAddress,
-        String locationUrl) {
+        String locationUrl,
+        List<String> welcomeImages,
+        int welcomeSlideSeconds) {
 
     public static SettingsAdminResponse from(Settings s) {
         return new SettingsAdminResponse(
@@ -67,6 +69,8 @@ public record SettingsAdminResponse(
                 s.getContactPhone(),
                 s.getContactPhone2(),
                 s.getContactAddress(),
-                s.getLocationUrl());
+                s.getLocationUrl(),
+                s.getWelcomeImages(),
+                s.getWelcomeSlideSeconds());
     }
 }

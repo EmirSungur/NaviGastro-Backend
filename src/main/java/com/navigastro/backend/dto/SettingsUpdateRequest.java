@@ -29,4 +29,6 @@ public record SettingsUpdateRequest(
         String contactPhone,
         String contactPhone2,
         String contactAddress,
-        String locationUrl) {}
+        String locationUrl,
+        List<String> welcomeImages,
+        Integer welcomeSlideSeconds) {}

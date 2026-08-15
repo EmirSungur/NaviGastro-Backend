@@ -30,7 +30,9 @@ public record SettingsPublicResponse(
         String contactPhone,
         String contactPhone2,
         String contactAddress,
-        String locationUrl) {
+        String locationUrl,
+        List<String> welcomeImages,
+        int welcomeSlideSeconds) {
 
     public static SettingsPublicResponse from(Settings s) {
         return new SettingsPublicResponse(
@@ -59,6 +61,8 @@ public record SettingsPublicResponse(
                 s.getContactPhone(),
                 s.getContactPhone2(),
                 s.getContactAddress(),
-                s.getLocationUrl());
+                s.getLocationUrl(),
+                s.getWelcomeImages(),
+                s.getWelcomeSlideSeconds());
     }
 }
