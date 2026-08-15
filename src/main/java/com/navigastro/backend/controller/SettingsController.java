@@ -1,9 +1,11 @@
 package com.navigastro.backend.controller;
 
+import com.navigastro.backend.dto.RegenerateQrTokenRequest;
 import com.navigastro.backend.dto.SettingsAdminResponse;
 import com.navigastro.backend.dto.SettingsUpdateRequest;
 import com.navigastro.backend.security.CurrentUser;
 import com.navigastro.backend.service.SettingsService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,7 +35,10 @@ public class SettingsController {
     }
 
     @PostMapping("/qr-token/regenerate")
-    public SettingsAdminResponse regenerateQrToken(Authentication authentication, @PathVariable String slug) {
-        return settingsService.regenerateQrToken(CurrentUser.id(authentication), slug);
+    public SettingsAdminResponse regenerateQrToken(
+            Authentication authentication,
+            @PathVariable String slug,
+            @Valid @RequestBody RegenerateQrTokenRequest request) {
+        return settingsService.regenerateQrToken(CurrentUser.id(authentication), slug, request.password());
     }
 }

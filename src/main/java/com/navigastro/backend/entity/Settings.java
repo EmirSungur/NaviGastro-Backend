@@ -63,6 +63,9 @@ public class Settings {
     @Column(name = "qr_token", nullable = false)
     private String qrToken;
 
+    @Column(name = "qr_regenerated_at")
+    private Instant qrRegeneratedAt;
+
     @Column(nullable = false)
     private String theme = "emerald";
 
