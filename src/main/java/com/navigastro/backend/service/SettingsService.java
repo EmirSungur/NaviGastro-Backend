@@ -5,9 +5,17 @@ import com.navigastro.backend.dto.SettingsPublicResponse;
 import com.navigastro.backend.dto.SettingsUpdateRequest;
 import com.navigastro.backend.entity.Restaurant;
 import com.navigastro.backend.entity.Settings;
+import com.navigastro.backend.entity.User;
+import com.navigastro.backend.exception.BadRequestException;
 import com.navigastro.backend.repository.SettingsRepository;
+import com.navigastro.backend.repository.UserRepository;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,8 +23,13 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class SettingsService {
 
+    /** QR kodu ayda en fazla bu kadar (1) kez yenilenebilir. */
+    private static final Duration QR_REGENERATE_COOLDOWN = Duration.ofDays(30);
+
     private final SettingsRepository settingsRepository;
     private final RestaurantService restaurantService;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public SettingsPublicResponse getPublic(UUID restaurantId) {
         return settingsRepository.findByRestaurantId(restaurantId).map(SettingsPublicResponse::from).orElse(null);
@@ -41,15 +54,37 @@ public class SettingsService {
         return SettingsAdminResponse.from(settingsRepository.save(settings));
     }
 
+    /**
+     * QR yenileme, hesabı ele geçiren birinin restoranın QR kodunu iptal edip müşterilerin eski
+     * kodu tarayamaz hale getirmesini önlemek için kullanıcının şifresini ister; ayrıca kötüye
+     * kullanımı (ör. yanlışlıkla tekrar tekrar yenileme) sınırlamak için ayda 1 hakla kısıtlanır.
+     */
     @Transactional
-    public SettingsAdminResponse regenerateQrToken(UUID userId, String slug) {
+    public SettingsAdminResponse regenerateQrToken(UUID userId, String slug, String password) {
         Restaurant restaurant = restaurantService.requireAdminAccess(userId, slug);
+
+        User user = userRepository.findById(userId).orElseThrow(() -> new BadCredentialsException("Şifre hatalı"));
+        if (!passwordEncoder.matches(password, user.getPasswordHash())) {
+            throw new BadCredentialsException("Şifre hatalı");
+        }
+
         Settings settings = settingsRepository.findByRestaurantId(restaurant.getId()).orElseGet(() -> {
             Settings s = new Settings();
             s.setRestaurantId(restaurant.getId());
             return s;
         });
+
+        if (settings.getQrRegeneratedAt() != null) {
+            Instant nextAllowed = settings.getQrRegeneratedAt().plus(QR_REGENERATE_COOLDOWN);
+            if (nextAllowed.isAfter(Instant.now())) {
+                long daysLeft = Math.max(1, ChronoUnit.DAYS.between(Instant.now(), nextAllowed));
+                throw new BadRequestException(
+                        "Bu ay için QR yenileme hakkınız kalmadı. " + daysLeft + " gün sonra tekrar deneyin.");
+            }
+        }
+
         settings.setQrToken(UUID.randomUUID().toString());
+        settings.setQrRegeneratedAt(Instant.now());
         return SettingsAdminResponse.from(settingsRepository.save(settings));
     }
 

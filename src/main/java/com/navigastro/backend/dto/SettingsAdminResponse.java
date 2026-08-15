@@ -1,6 +1,7 @@
 package com.navigastro.backend.dto;
 
 import com.navigastro.backend.entity.Settings;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -17,6 +18,7 @@ public record SettingsAdminResponse(
         String currency,
         String defaultLanguage,
         String qrToken,
+        Instant qrRegeneratedAt,
         String theme,
         String themeCustomColor,
         String menuBgColor,
@@ -48,6 +50,7 @@ public record SettingsAdminResponse(
                 s.getCurrency(),
                 s.getDefaultLanguage(),
                 s.getQrToken(),
+                s.getQrRegeneratedAt(),
                 s.getTheme(),
                 s.getThemeCustomColor(),
                 s.getMenuBgColor(),
