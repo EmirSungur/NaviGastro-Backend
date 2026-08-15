@@ -88,32 +88,46 @@ public class SettingsService {
         return SettingsAdminResponse.from(settingsRepository.save(settings));
     }
 
+    /**
+     * DB'de NOT NULL olan zorunlu alanlar (isim, para birimi, tema vb.) eskisi gibi sadece
+     * dolu geldiğinde yazılır — istek eksik/bozuksa mevcut değeri korumak, kaydı NOT NULL
+     * ihlaliyle patlatmaktan daha güvenli.
+     *
+     * NULL OLABİLEN (opsiyonel) alanlar ise koşulsuz yazılır — bunlar formda temizlenip
+     * null gönderildiğinde eskiden "dokunma" sanılıp eski DB değeri korunuyordu (ör. Google
+     * değerlendirme linki silinip kaydedilince geri geliyordu). Ayarlar formu zaten her
+     * zaman TÜM alanları gönderdiği için (bkz. frontend toUpdateBody) bu koşulsuz atama
+     * güvenlidir.
+     */
     private void apply(Settings settings, SettingsUpdateRequest r) {
         if (r.name() != null) settings.setName(r.name());
-        if (r.logoUrl() != null) settings.setLogoUrl(r.logoUrl());
         if (r.showLogoInMenu() != null) settings.setShowLogoInMenu(r.showLogoInMenu());
-        if (r.coverImageUrl() != null) settings.setCoverImageUrl(r.coverImageUrl());
         if (r.coverImages() != null) settings.setCoverImages(r.coverImages());
         if (r.coverSlideSeconds() != null) settings.setCoverSlideSeconds(r.coverSlideSeconds());
         if (r.splashDurationMs() != null) settings.setSplashDurationMs(r.splashDurationMs());
         if (r.currency() != null) settings.setCurrency(r.currency());
         if (r.defaultLanguage() != null) settings.setDefaultLanguage(r.defaultLanguage());
         if (r.theme() != null) settings.setTheme(r.theme());
-        if (r.themeCustomColor() != null) settings.setThemeCustomColor(r.themeCustomColor());
-        if (r.menuBgColor() != null) settings.setMenuBgColor(r.menuBgColor());
-        if (r.menuBgImageUrl() != null) settings.setMenuBgImageUrl(r.menuBgImageUrl());
         if (r.nameFont() != null) settings.setNameFont(r.nameFont());
         if (r.applyFontEverywhere() != null) settings.setApplyFontEverywhere(r.applyFontEverywhere());
         if (r.categoryCards() != null) settings.setCategoryCards(r.categoryCards());
         if (r.cardGlow() != null) settings.setCardGlow(r.cardGlow());
-        if (r.googleReviewUrl() != null) settings.setGoogleReviewUrl(r.googleReviewUrl());
-        if (r.instagramUrl() != null) settings.setInstagramUrl(r.instagramUrl());
-        if (r.tiktokUrl() != null) settings.setTiktokUrl(r.tiktokUrl());
-        if (r.xUrl() != null) settings.setXUrl(r.xUrl());
-        if (r.facebookUrl() != null) settings.setFacebookUrl(r.facebookUrl());
-        if (r.contactPhone() != null) settings.setContactPhone(r.contactPhone());
-        if (r.contactPhone2() != null) settings.setContactPhone2(r.contactPhone2());
-        if (r.contactAddress() != null) settings.setContactAddress(r.contactAddress());
-        if (r.locationUrl() != null) settings.setLocationUrl(r.locationUrl());
+        if (r.welcomeImages() != null) settings.setWelcomeImages(r.welcomeImages());
+        if (r.welcomeSlideSeconds() != null) settings.setWelcomeSlideSeconds(r.welcomeSlideSeconds());
+
+        settings.setLogoUrl(r.logoUrl());
+        settings.setCoverImageUrl(r.coverImageUrl());
+        settings.setThemeCustomColor(r.themeCustomColor());
+        settings.setMenuBgColor(r.menuBgColor());
+        settings.setMenuBgImageUrl(r.menuBgImageUrl());
+        settings.setGoogleReviewUrl(r.googleReviewUrl());
+        settings.setInstagramUrl(r.instagramUrl());
+        settings.setTiktokUrl(r.tiktokUrl());
+        settings.setXUrl(r.xUrl());
+        settings.setFacebookUrl(r.facebookUrl());
+        settings.setContactPhone(r.contactPhone());
+        settings.setContactPhone2(r.contactPhone2());
+        settings.setContactAddress(r.contactAddress());
+        settings.setLocationUrl(r.locationUrl());
     }
 }
