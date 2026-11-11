@@ -1,5 +1,6 @@
 package com.navigastro.backend.dto;
 
+import org.jspecify.annotations.Nullable;
 import com.navigastro.backend.entity.Allergen;
 import com.navigastro.backend.entity.Product;
 import com.navigastro.backend.entity.Tag;
@@ -11,22 +12,22 @@ import java.util.UUID;
 
 public record ProductResponse(
         UUID id,
-        UUID categoryId,
+        @Nullable UUID categoryId,
         Map<String, String> name,
-        Map<String, String> description,
-        Map<String, String> ingredients,
+        @Nullable Map<String, String> description,
+        @Nullable Map<String, String> ingredients,
         BigDecimal price,
-        BigDecimal discountPrice,
-        String imageUrl,
+        @Nullable BigDecimal discountPrice,
+        @Nullable String imageUrl,
         List<String> galleryUrls,
         List<UUID> allergenIds,
         List<UUID> tagIds,
         boolean isActive,
         int sortOrder,
-        Integer calories,
-        BigDecimal proteinG,
-        BigDecimal carbsG,
-        BigDecimal fatG,
+        @Nullable Integer calories,
+        @Nullable BigDecimal proteinG,
+        @Nullable BigDecimal carbsG,
+        @Nullable BigDecimal fatG,
         Instant createdAt,
         Instant updatedAt) {
 

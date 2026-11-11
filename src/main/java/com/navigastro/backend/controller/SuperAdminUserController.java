@@ -1,9 +1,18 @@
 package com.navigastro.backend.controller;
 
-import com.navigastro.backend.dto.RestaurantSummary;
+import com.navigastro.backend.dto.PageResponse;
+import com.navigastro.backend.dto.SuperAdminActiveRequest;
+import com.navigastro.backend.dto.SuperAdminRestaurantAdminsRequest;
+import com.navigastro.backend.dto.SuperAdminRestaurantRequest;
+import com.navigastro.backend.dto.SuperAdminRestaurantResponse;
+import com.navigastro.backend.dto.SuperAdminStatsResponse;
 import com.navigastro.backend.dto.SuperAdminUserRequest;
 import com.navigastro.backend.dto.SuperAdminUserResponse;
+import com.navigastro.backend.dto.UserRef;
+import com.navigastro.backend.entity.UserRole;
 import com.navigastro.backend.security.CurrentUser;
+import com.navigastro.backend.service.SuperAdminRestaurantService;
+import com.navigastro.backend.service.SuperAdminStatsService;
 import com.navigastro.backend.service.SuperAdminUserService;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -17,6 +26,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /** Tüm /api/superadmin/** yolları SecurityConfig'te SUPER_ADMIN rolüne kısıtlıdır. */
@@ -26,10 +36,31 @@ import org.springframework.web.bind.annotation.RestController;
 public class SuperAdminUserController {
 
     private final SuperAdminUserService superAdminUserService;
+    private final SuperAdminRestaurantService superAdminRestaurantService;
+    private final SuperAdminStatsService superAdminStatsService;
+
+    @GetMapping("/stats")
+    public SuperAdminStatsResponse stats() {
+        return superAdminStatsService.stats();
+    }
 
     @GetMapping("/users")
-    public List<SuperAdminUserResponse> listUsers() {
-        return superAdminUserService.list();
+    public PageResponse<SuperAdminUserResponse> listUsers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) UserRole role,
+            @RequestParam(required = false) UUID restaurantId,
+            @RequestParam(required = false) String status,
+            @RequestParam(defaultValue = "createdAt") String sort,
+            @RequestParam(defaultValue = "asc") String dir) {
+        return superAdminUserService.list(page, size, q, role, restaurantId, status, sort, "desc".equalsIgnoreCase(dir));
+    }
+
+    /** Yönetici atama listesi için tüm kullanıcıların kısa bilgisi. */
+    @GetMapping("/users/options")
+    public List<UserRef> userOptions() {
+        return superAdminUserService.options();
     }
 
     @PostMapping("/users")
@@ -45,14 +76,48 @@ public class SuperAdminUserController {
         return superAdminUserService.update(CurrentUser.id(authentication), userId, request);
     }
 
+    @PutMapping("/users/{userId}/active")
+    public SuperAdminUserResponse setUserActive(
+            Authentication authentication, @PathVariable UUID userId, @RequestBody SuperAdminActiveRequest request) {
+        return superAdminUserService.setActive(CurrentUser.id(authentication), userId, request.active());
+    }
+
     @DeleteMapping("/users/{userId}")
     public void deleteUser(Authentication authentication, @PathVariable UUID userId) {
         superAdminUserService.delete(CurrentUser.id(authentication), userId);
     }
 
-    /** Kullanıcıya restoran atarken seçim listesini doldurmak için. */
+    /** Restoran listesi (yöneticiler, ürün sayısı, menü token'ı ile); kullanıcıya restoran atarken seçim listesi de buradan gelir. */
     @GetMapping("/restaurants")
-    public List<RestaurantSummary> listRestaurants() {
-        return superAdminUserService.listRestaurants();
+    public List<SuperAdminRestaurantResponse> listRestaurants() {
+        return superAdminRestaurantService.list();
+    }
+
+    @PostMapping("/restaurants")
+    public SuperAdminRestaurantResponse createRestaurant(@Valid @RequestBody SuperAdminRestaurantRequest request) {
+        return superAdminRestaurantService.create(request);
+    }
+
+    @PutMapping("/restaurants/{restaurantId}")
+    public SuperAdminRestaurantResponse updateRestaurant(
+            @PathVariable UUID restaurantId, @Valid @RequestBody SuperAdminRestaurantRequest request) {
+        return superAdminRestaurantService.update(restaurantId, request);
+    }
+
+    @PutMapping("/restaurants/{restaurantId}/active")
+    public SuperAdminRestaurantResponse setRestaurantActive(
+            @PathVariable UUID restaurantId, @RequestBody SuperAdminActiveRequest request) {
+        return superAdminRestaurantService.setActive(restaurantId, request.active());
+    }
+
+    @PutMapping("/restaurants/{restaurantId}/admins")
+    public SuperAdminRestaurantResponse setRestaurantAdmins(
+            @PathVariable UUID restaurantId, @Valid @RequestBody SuperAdminRestaurantAdminsRequest request) {
+        return superAdminRestaurantService.setAdmins(restaurantId, request.userIds());
+    }
+
+    @DeleteMapping("/restaurants/{restaurantId}")
+    public void deleteRestaurant(@PathVariable UUID restaurantId, @RequestParam("confirm") String confirmSlug) {
+        superAdminRestaurantService.delete(restaurantId, confirmSlug);
     }
 }

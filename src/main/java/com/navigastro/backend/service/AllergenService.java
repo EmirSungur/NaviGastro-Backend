@@ -1,5 +1,6 @@
 package com.navigastro.backend.service;
 
+import com.navigastro.backend.exception.ErrorCode;
 import com.navigastro.backend.dto.AllergenRequest;
 import com.navigastro.backend.dto.AllergenResponse;
 import com.navigastro.backend.entity.Allergen;
@@ -59,7 +60,7 @@ public class AllergenService {
     private Allergen requireOwned(UUID restaurantId, UUID allergenId) {
         return allergenRepository
                 .findByIdAndRestaurantId(allergenId, restaurantId)
-                .orElseThrow(() -> new NotFoundException("Alerjen bulunamadı: " + allergenId));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.ALLERGEN_NOT_FOUND, "Alerjen bulunamadı: " + allergenId));
     }
 
     private void apply(Allergen allergen, AllergenRequest r) {

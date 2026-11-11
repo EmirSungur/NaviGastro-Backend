@@ -41,7 +41,7 @@ public class SecurityConfig {
                         // üzerine 401 yazılırdı. Hata yönlendirmesini muaf tutuyoruz.
                         .dispatcherTypeMatchers(DispatcherType.ERROR)
                         .permitAll()
-                        .requestMatchers("/api/auth/**", "/api/menu/**", "/uploads/**")
+                        .requestMatchers("/api/auth/**", "/api/menu/**", "/api/config", "/uploads/**", "/v3/api-docs/**")
                         .permitAll()
                         // Süper admin paneli yalnızca platform sahibine açık. Kullanıcı
                         // oluşturma/silme gibi işlemler burada olduğu için rol kontrolü

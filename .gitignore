@@ -32,3 +32,7 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Ortam dosyaları
+.env
+!.env.example

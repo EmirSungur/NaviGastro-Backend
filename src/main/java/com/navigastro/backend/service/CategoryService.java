@@ -1,5 +1,6 @@
 package com.navigastro.backend.service;
 
+import com.navigastro.backend.exception.ErrorCode;
 import com.navigastro.backend.dto.CategoryRequest;
 import com.navigastro.backend.dto.CategoryResponse;
 import com.navigastro.backend.entity.Category;
@@ -69,7 +70,7 @@ public class CategoryService {
     private Category requireOwned(UUID restaurantId, UUID categoryId) {
         return categoryRepository
                 .findByIdAndRestaurantId(categoryId, restaurantId)
-                .orElseThrow(() -> new NotFoundException("Kategori bulunamadı: " + categoryId));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.CATEGORY_NOT_FOUND, "Kategori bulunamadı: " + categoryId));
     }
 
     private void apply(Category category, CategoryRequest r) {

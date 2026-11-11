@@ -14,4 +14,11 @@ public interface RestaurantAdminRepository extends JpaRepository<RestaurantAdmin
     List<RestaurantAdmin> findByUserIdIn(List<UUID> userIds);
 
     void deleteByUserId(UUID userId);
+
+    void deleteByRestaurantId(UUID restaurantId);
+
+    List<RestaurantAdmin> findByRestaurantIdIn(List<UUID> restaurantIds);
+
+    @org.springframework.data.jpa.repository.Query("select a.restaurantId, count(a) from RestaurantAdmin a group by a.restaurantId")
+    List<Object[]> countAdminsPerRestaurant();
 }

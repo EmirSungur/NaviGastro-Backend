@@ -1,5 +1,6 @@
 package com.navigastro.backend.service;
 
+import com.navigastro.backend.exception.ErrorCode;
 import com.navigastro.backend.dto.RestaurantSummary;
 import com.navigastro.backend.entity.Restaurant;
 import com.navigastro.backend.entity.RestaurantAdmin;
@@ -52,7 +53,7 @@ public class RestaurantService {
         if (isAdminOf(userId, restaurant.getId()) || isSuperAdmin(userId)) {
             return restaurant;
         }
-        throw new ForbiddenException("Bu restoranın admini değilsiniz");
+        throw new ForbiddenException(ErrorCode.NOT_RESTAURANT_ADMIN, "Bu restoranın admini değilsiniz");
     }
 
     public boolean isSuperAdmin(UUID userId) {
@@ -71,6 +72,6 @@ public class RestaurantService {
     }
 
     public Restaurant requireBySlug(String slug) {
-        return restaurantRepository.findBySlug(slug).orElseThrow(() -> new NotFoundException("Restoran bulunamadı: " + slug));
+        return restaurantRepository.findBySlug(slug).orElseThrow(() -> new NotFoundException(ErrorCode.RESTAURANT_NOT_FOUND, "Restoran bulunamadı: " + slug));
     }
 }
