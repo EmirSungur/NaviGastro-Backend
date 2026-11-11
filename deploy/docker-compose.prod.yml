@@ -1,0 +1,62 @@
+# PROD ortamı. Hiçbir gizli değerin varsayılanı yok: eksik değişken varsa compose hata verir.
+# Kullanım:
+#   cp .env.prod.example .env.prod   # bu klasörde; değerleri doldurun
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+#
+# Backend ve frontend yalnızca 127.0.0.1'e açılır; internete bir ters vekil (nginx/Caddy, HTTPS) üzerinden verin.
+# Veritabanı dışarıya hiç açılmaz.
+name: navigastro-prod
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-navigastro}
+      POSTGRES_USER: ${DB_USERNAME:?DB_USERNAME gerekli}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD gerekli}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 20
+
+  backend:
+    build: ..
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-navigastro}
+      DB_USERNAME: ${DB_USERNAME:?DB_USERNAME gerekli}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD gerekli}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET gerekli (en az 32 karakter)}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:?CORS_ALLOWED_ORIGINS gerekli}
+      IMAGE_BASE_URL: ${IMAGE_BASE_URL:?IMAGE_BASE_URL gerekli}
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+      UPLOADS_DIR: /app/uploads
+    volumes:
+      - uploads:/app/uploads
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8080}:8080"
+
+  frontend:
+    build:
+      context: ../../NaviGastro-Frontend
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:?NEXT_PUBLIC_API_URL gerekli (backend'in herkese açık adresi)}
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      API_INTERNAL_URL: http://backend:8080/api
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-3000}:3000"
+
+volumes:
+  pgdata:
+  uploads:
