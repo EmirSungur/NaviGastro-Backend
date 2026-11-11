@@ -63,6 +63,11 @@ Kişisel değişiklikler için `NaviGastro-Frontend/.env.local` (git'e girmez).
 
 Backend ve frontend ayrı repolardır. Ortak dağıtım dosyaları (bu klasör) backend reposunda durur; frontend repo yan klasörde beklenir.
 
+## Canlıya kurulum (kendi sunucu)
+
+Sıfır bir Linux sunucudan canlıya çıkış rehberi: **[SUNUCU.md](SUNUCU.md)**. İçinde: sunucu hazırlığı, `deploy.sh` (güncelleme),
+`backup.sh` (yedekleme), `Caddyfile.example` (HTTPS) ve GitHub'dan onaylı deploy (`.github/workflows/deploy-production.yml`).
+
 ## API sözleşmesi (backend ↔ frontend)
 
 Backend'in API'si tek bir dosyada tanımlıdır: `NaviGastro-Backend/openapi/openapi.json` (OpenAPI 3.1). Frontend tiplerini
