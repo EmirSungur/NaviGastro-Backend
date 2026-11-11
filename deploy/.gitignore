@@ -1,0 +1,5 @@
+# Gizli ortam dosyaları — örnekler (.example) hariç hiçbiri git'e girmez
+.env
+.env.*
+!.env.example
+!.env.prod.example
