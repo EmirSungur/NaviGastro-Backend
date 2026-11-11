@@ -16,5 +16,8 @@ public interface ProductRepository extends JpaRepository<Product, UUID> {
     @EntityGraph(attributePaths = {"allergens", "tags"})
     List<Product> findByRestaurantIdAndIsActiveTrueOrderBySortOrderAsc(UUID restaurantId);
 
+    @org.springframework.data.jpa.repository.Query("select p.restaurantId, count(p) from Product p group by p.restaurantId")
+    List<Object[]> countProductsPerRestaurant();
+
     Optional<Product> findByIdAndRestaurantId(UUID id, UUID restaurantId);
 }

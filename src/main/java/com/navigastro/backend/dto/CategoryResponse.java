@@ -1,5 +1,6 @@
 package com.navigastro.backend.dto;
 
+import org.jspecify.annotations.Nullable;
 import com.navigastro.backend.entity.Category;
 import java.time.Instant;
 import java.util.Map;
@@ -8,7 +9,7 @@ import java.util.UUID;
 public record CategoryResponse(
         UUID id,
         Map<String, String> name,
-        String imageUrl,
+        @Nullable String imageUrl,
         int sortOrder,
         boolean isActive,
         boolean isWide,

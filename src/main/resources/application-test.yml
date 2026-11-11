@@ -1,0 +1,20 @@
+# Otomatik testler: geliştirme veritabanından ayrı, tek kullanımlık bir veritabanı kullanır.
+# Yerelde: docker compose -f docker-compose.test.yml up -d   (kök klasörde, port 5434)
+# CI'da  : DB_URL ortam değişkeniyle servis veritabanı verilir.
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5434/navigastro_test}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:123}
+
+  flyway:
+    placeholders:
+      imageBaseUrl: http://localhost:8080
+
+navigastro:
+  jwt:
+    secret: test-only-secret-0123456789012345678901234567890123456789
+  cors:
+    allowed-origins: http://localhost:3000
+  uploads:
+    dir: ./target/test-uploads

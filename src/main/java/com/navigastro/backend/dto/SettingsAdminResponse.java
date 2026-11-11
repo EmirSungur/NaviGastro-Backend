@@ -1,7 +1,9 @@
 package com.navigastro.backend.dto;
 
+import org.jspecify.annotations.Nullable;
 import com.navigastro.backend.entity.Settings;
 import java.time.Instant;
+import com.navigastro.backend.service.QrPolicy;
 import java.util.List;
 import java.util.UUID;
 
@@ -9,33 +11,36 @@ import java.util.UUID;
 public record SettingsAdminResponse(
         UUID restaurantId,
         String name,
-        String logoUrl,
+        @Nullable String logoUrl,
         boolean showLogoInMenu,
-        String coverImageUrl,
+        @Nullable String coverImageUrl,
         List<String> coverImages,
         int coverSlideSeconds,
         int splashDurationMs,
         String currency,
         String defaultLanguage,
-        String qrToken,
-        Instant qrRegeneratedAt,
+        @Nullable String qrToken,
+        @Nullable Instant qrRegeneratedAt,
+        /** Bir sonraki QR yenilemenin izinli olduğu an (kural backend'de: QrPolicy). Hiç yenilenmediyse null. */
+        @Nullable Instant qrNextRegenerationAt,
+        boolean qrCanRegenerate,
         String theme,
-        String themeCustomColor,
-        String menuBgColor,
-        String menuBgImageUrl,
+        @Nullable String themeCustomColor,
+        @Nullable String menuBgColor,
+        @Nullable String menuBgImageUrl,
         String nameFont,
         boolean applyFontEverywhere,
         boolean categoryCards,
         boolean cardGlow,
-        String googleReviewUrl,
-        String instagramUrl,
-        String tiktokUrl,
-        String xUrl,
-        String facebookUrl,
-        String contactPhone,
-        String contactPhone2,
-        String contactAddress,
-        String locationUrl,
+        @Nullable String googleReviewUrl,
+        @Nullable String instagramUrl,
+        @Nullable String tiktokUrl,
+        @Nullable String xUrl,
+        @Nullable String facebookUrl,
+        @Nullable String contactPhone,
+        @Nullable String contactPhone2,
+        @Nullable String contactAddress,
+        @Nullable String locationUrl,
         List<String> welcomeImages,
         int welcomeSlideSeconds) {
 
@@ -53,6 +58,8 @@ public record SettingsAdminResponse(
                 s.getDefaultLanguage(),
                 s.getQrToken(),
                 s.getQrRegeneratedAt(),
+                QrPolicy.nextAllowed(s.getQrRegeneratedAt()),
+                QrPolicy.canRegenerateNow(s.getQrRegeneratedAt()),
                 s.getTheme(),
                 s.getThemeCustomColor(),
                 s.getMenuBgColor(),

@@ -8,4 +8,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface SettingsRepository extends JpaRepository<Settings, Integer> {
 
     Optional<Settings> findByRestaurantId(UUID restaurantId);
+
+    java.util.List<Settings> findByRestaurantIdIn(java.util.List<UUID> restaurantIds);
 }

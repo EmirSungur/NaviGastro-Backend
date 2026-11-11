@@ -1,5 +1,8 @@
 package com.navigastro.backend.service;
 
+import com.navigastro.backend.config.AppLimits;
+import java.util.Map;
+import com.navigastro.backend.exception.ErrorCode;
 import com.navigastro.backend.exception.BadRequestException;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -16,34 +19,36 @@ import org.springframework.web.multipart.MultipartFile;
 public class FileStorageService {
 
     private static final Set<String> ALLOWED_CONTEXTS = Set.of("products", "categories", "logo", "cover", "bg");
-    private static final long MAX_SIZE_BYTES = 5L * 1024 * 1024;
     private static final String URL_MARKER = "/uploads/";
 
     private final Path root;
 
-    public FileStorageService(@Value("${navigastro.uploads.dir}") String uploadsDir) {
+    private final long maxSizeBytes;
+
+    public FileStorageService(@Value("${navigastro.uploads.dir}") String uploadsDir, AppLimits limits) {
+        this.maxSizeBytes = limits.maxImageBytes();
         this.root = Paths.get(uploadsDir).toAbsolutePath().normalize();
     }
 
     public String store(UUID restaurantId, String context, MultipartFile file) {
         if (!ALLOWED_CONTEXTS.contains(context)) {
-            throw new BadRequestException("Geçersiz yükleme bağlamı: " + context);
+            throw new BadRequestException(ErrorCode.UPLOAD_INVALID_CONTEXT, "Geçersiz yükleme bağlamı: " + context);
         }
         if (file.isEmpty()) {
-            throw new BadRequestException("Dosya boş");
+            throw new BadRequestException(ErrorCode.UPLOAD_EMPTY, "Dosya boş");
         }
-        if (file.getSize() > MAX_SIZE_BYTES) {
-            throw new BadRequestException("Dosya 5 MB sınırını aşıyor");
+        if (file.getSize() > maxSizeBytes) {
+            throw new BadRequestException(ErrorCode.UPLOAD_TOO_LARGE, "Dosya boyut sınırını aşıyor", Map.of("maxMb", maxSizeBytes / (1024 * 1024)));
         }
         String contentType = file.getContentType();
         if (contentType == null || !contentType.startsWith("image/")) {
-            throw new BadRequestException("Sadece görsel dosyaları yüklenebilir");
+            throw new BadRequestException(ErrorCode.UPLOAD_NOT_IMAGE, "Sadece görsel dosyaları yüklenebilir");
         }
 
         String relativePath = "restaurants/%s/%s/%s.jpg".formatted(restaurantId, context, UUID.randomUUID());
         Path target = root.resolve(relativePath).normalize();
         if (!target.startsWith(root)) {
-            throw new BadRequestException("Geçersiz dosya yolu");
+            throw new BadRequestException(ErrorCode.UPLOAD_INVALID_PATH, "Geçersiz dosya yolu");
         }
 
         try {
@@ -72,6 +77,25 @@ public class FileStorageService {
             Files.deleteIfExists(target);
         } catch (IOException ignored) {
             // Dosya zaten yoksa ya da kilitliyse sessizce geç — kritik değil.
+        }
+    }
+
+    /** Restoran silinirken ona ait tüm yüklenmiş dosyaları kaldırır. */
+    public void deleteRestaurantFiles(UUID restaurantId) {
+        Path dir = root.resolve("restaurants").resolve(restaurantId.toString()).normalize();
+        if (!dir.startsWith(root) || !Files.exists(dir)) {
+            return;
+        }
+        try (var paths = Files.walk(dir)) {
+            paths.sorted(java.util.Comparator.reverseOrder()).forEach(p -> {
+                try {
+                    Files.deleteIfExists(p);
+                } catch (IOException ignored) {
+                    // Kilitli dosya kritik değil.
+                }
+            });
+        } catch (IOException ignored) {
+            // Klasör okunamadıysa sessizce geç.
         }
     }
 

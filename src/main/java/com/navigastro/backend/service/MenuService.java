@@ -37,6 +37,10 @@ public class MenuService {
             return PublicMenuResponse.failure("not_found");
         }
 
+        if (!restaurant.isActive()) {
+            return PublicMenuResponse.failure("inactive");
+        }
+
         Settings settings = settingsRepository.findByRestaurantId(restaurant.getId()).orElse(null);
         String qrToken = settings != null ? settings.getQrToken() : null;
 

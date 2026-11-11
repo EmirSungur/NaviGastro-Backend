@@ -1,0 +1,2410 @@
+{
+  "components" : {
+    "schemas" : {
+      "AllergenRequest" : {
+        "properties" : {
+          "color" : {
+            "type" : [ "string", "null" ]
+          },
+          "name" : {
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "minProperties" : 1,
+            "type" : "object"
+          },
+          "sortOrder" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "required" : [ "name" ],
+        "type" : "object"
+      },
+      "AllergenResponse" : {
+        "properties" : {
+          "color" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "type" : "object"
+          },
+          "sortOrder" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "color", "createdAt", "id", "name", "sortOrder" ],
+        "type" : "object"
+      },
+      "AppConfigResponse" : {
+        "properties" : {
+          "maxImageBytes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "passwordMinLength" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "maxImageBytes", "passwordMinLength" ],
+        "type" : "object"
+      },
+      "CategoryRequest" : {
+        "properties" : {
+          "imageUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "isActive" : {
+            "type" : [ "boolean", "null" ]
+          },
+          "isWide" : {
+            "type" : [ "boolean", "null" ]
+          },
+          "name" : {
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "minProperties" : 1,
+            "type" : "object"
+          },
+          "sortOrder" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "required" : [ "name" ],
+        "type" : "object"
+      },
+      "CategoryResponse" : {
+        "properties" : {
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "imageUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "isActive" : {
+            "type" : "boolean"
+          },
+          "isWide" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "type" : "object"
+          },
+          "sortOrder" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "createdAt", "id", "imageUrl", "isActive", "isWide", "name", "sortOrder" ],
+        "type" : "object"
+      },
+      "DeleteUploadRequest" : {
+        "properties" : {
+          "url" : {
+            "minLength" : 1,
+            "type" : "string"
+          }
+        },
+        "required" : [ "url" ],
+        "type" : "object"
+      },
+      "ErrorCode" : {
+        "enum" : [ "ALLERGEN_NOT_FOUND", "CATEGORY_NOT_FOUND", "PRODUCT_NOT_FOUND", "TAG_NOT_FOUND", "RESTAURANT_NOT_FOUND", "USER_NOT_FOUND", "RESOURCE_NOT_FOUND", "SELECTED_USER_NOT_FOUND", "SELECTED_RESTAURANT_NOT_FOUND", "INVALID_CREDENTIALS", "WRONG_PASSWORD", "ACCOUNT_DISABLED", "TOO_MANY_LOGIN_ATTEMPTS", "NOT_RESTAURANT_ADMIN", "UPLOAD_INVALID_CONTEXT", "UPLOAD_EMPTY", "UPLOAD_TOO_LARGE", "UPLOAD_NOT_IMAGE", "UPLOAD_INVALID_PATH", "INVALID_CATEGORY", "INVALID_ALLERGENS", "INVALID_TAGS", "QR_REGENERATE_LIMIT", "SLUG_TAKEN", "SLUG_INVALID", "DELETE_CONFIRM_MISMATCH", "PASSWORD_REQUIRED", "PASSWORD_TOO_SHORT", "EMAIL_TAKEN", "USERNAME_TAKEN", "CANNOT_REMOVE_OWN_SUPER_ADMIN", "CANNOT_DISABLE_SELF", "CANNOT_DELETE_SELF", "LAST_SUPER_ADMIN_DEMOTE", "LAST_SUPER_ADMIN_DISABLE", "LAST_SUPER_ADMIN_DELETE", "VALIDATION_FAILED", "INTERNAL_ERROR" ],
+        "type" : "string"
+      },
+      "ErrorResponse" : {
+        "properties" : {
+          "code" : {
+            "$ref" : "#/components/schemas/ErrorCode"
+          },
+          "error" : {
+            "type" : "string"
+          },
+          "params" : {
+            "additionalProperties" : { },
+            "type" : "object"
+          },
+          "status" : {
+            "format" : "int32"
+          },
+          "timestamp" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "error", "params", "status", "timestamp" ],
+        "type" : "object"
+      },
+      "LoginRequest" : {
+        "properties" : {
+          "identifier" : {
+            "minLength" : 1,
+            "type" : "string"
+          },
+          "password" : {
+            "minLength" : 1,
+            "type" : "string"
+          }
+        },
+        "required" : [ "identifier", "password" ],
+        "type" : "object"
+      },
+      "LoginResponse" : {
+        "properties" : {
+          "email" : {
+            "type" : "string"
+          },
+          "expiresInSeconds" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "role" : {
+            "enum" : [ "RESTAURANT_ADMIN", "SUPER_ADMIN" ],
+            "type" : "string"
+          },
+          "token" : {
+            "type" : "string"
+          },
+          "userId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "email", "expiresInSeconds", "role", "token", "userId" ],
+        "type" : "object"
+      },
+      "PageResponseSuperAdminUserResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SuperAdminUserResponse"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "total" ],
+        "type" : "object"
+      },
+      "ProductRequest" : {
+        "properties" : {
+          "allergenIds" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "calories" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "carbsG" : {
+            "type" : [ "number", "null" ]
+          },
+          "categoryId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "description" : {
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "type" : [ "object", "null" ]
+          },
+          "discountPrice" : {
+            "type" : [ "number", "null" ]
+          },
+          "fatG" : {
+            "type" : [ "number", "null" ]
+          },
+          "galleryUrls" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "imageUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "ingredients" : {
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "type" : [ "object", "null" ]
+          },
+          "isActive" : {
+            "type" : [ "boolean", "null" ]
+          },
+          "name" : {
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "minProperties" : 1,
+            "type" : "object"
+          },
+          "price" : {
+            "type" : "number"
+          },
+          "proteinG" : {
+            "type" : [ "number", "null" ]
+          },
+          "sortOrder" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "tagIds" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : [ "array", "null" ]
+          }
+        },
+        "required" : [ "name", "price" ],
+        "type" : "object"
+      },
+      "ProductResponse" : {
+        "properties" : {
+          "allergenIds" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "calories" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "carbsG" : {
+            "type" : [ "number", "null" ]
+          },
+          "categoryId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "description" : {
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "type" : [ "object", "null" ]
+          },
+          "discountPrice" : {
+            "type" : [ "number", "null" ]
+          },
+          "fatG" : {
+            "type" : [ "number", "null" ]
+          },
+          "galleryUrls" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "imageUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "ingredients" : {
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "type" : [ "object", "null" ]
+          },
+          "isActive" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "type" : "object"
+          },
+          "price" : {
+            "type" : "number"
+          },
+          "proteinG" : {
+            "type" : [ "number", "null" ]
+          },
+          "sortOrder" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "tagIds" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "allergenIds", "calories", "carbsG", "categoryId", "createdAt", "description", "discountPrice", "fatG", "galleryUrls", "id", "imageUrl", "ingredients", "isActive", "name", "price", "proteinG", "sortOrder", "tagIds", "updatedAt" ],
+        "type" : "object"
+      },
+      "PublicMenuResponse" : {
+        "properties" : {
+          "allergens" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AllergenResponse"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "categories" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryResponse"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "ok" : {
+            "type" : "boolean"
+          },
+          "products" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProductResponse"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "reason" : {
+            "type" : [ "string", "null" ]
+          },
+          "settings" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/SettingsPublicResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "tags" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TagResponse"
+            },
+            "type" : [ "array", "null" ]
+          }
+        },
+        "required" : [ "allergens", "categories", "ok", "products", "reason", "settings", "tags" ],
+        "type" : "object"
+      },
+      "RegenerateQrTokenRequest" : {
+        "properties" : {
+          "password" : {
+            "minLength" : 1,
+            "type" : "string"
+          }
+        },
+        "required" : [ "password" ],
+        "type" : "object"
+      },
+      "ReorderRequest" : {
+        "properties" : {
+          "orderedIds" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "minItems" : 1,
+            "type" : "array"
+          }
+        },
+        "required" : [ "orderedIds" ],
+        "type" : "object"
+      },
+      "RestaurantAccessResponse" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "superAdminView" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "id", "name", "slug", "superAdminView" ],
+        "type" : "object"
+      },
+      "RestaurantSummary" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "slug" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "name", "slug" ],
+        "type" : "object"
+      },
+      "SettingsAdminResponse" : {
+        "properties" : {
+          "applyFontEverywhere" : {
+            "type" : "boolean"
+          },
+          "cardGlow" : {
+            "type" : "boolean"
+          },
+          "categoryCards" : {
+            "type" : "boolean"
+          },
+          "contactAddress" : {
+            "type" : [ "string", "null" ]
+          },
+          "contactPhone" : {
+            "type" : [ "string", "null" ]
+          },
+          "contactPhone2" : {
+            "type" : [ "string", "null" ]
+          },
+          "coverImageUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "coverImages" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "coverSlideSeconds" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "defaultLanguage" : {
+            "type" : "string"
+          },
+          "facebookUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "googleReviewUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "instagramUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "locationUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "logoUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "menuBgColor" : {
+            "type" : [ "string", "null" ]
+          },
+          "menuBgImageUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "nameFont" : {
+            "type" : "string"
+          },
+          "qrCanRegenerate" : {
+            "type" : "boolean"
+          },
+          "qrNextRegenerationAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "qrRegeneratedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "qrToken" : {
+            "type" : [ "string", "null" ]
+          },
+          "restaurantId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "showLogoInMenu" : {
+            "type" : "boolean"
+          },
+          "splashDurationMs" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "theme" : {
+            "type" : "string"
+          },
+          "themeCustomColor" : {
+            "type" : [ "string", "null" ]
+          },
+          "tiktokUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "welcomeImages" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "welcomeSlideSeconds" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "xUrl" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "applyFontEverywhere", "cardGlow", "categoryCards", "contactAddress", "contactPhone", "contactPhone2", "coverImageUrl", "coverImages", "coverSlideSeconds", "currency", "defaultLanguage", "facebookUrl", "googleReviewUrl", "instagramUrl", "locationUrl", "logoUrl", "menuBgColor", "menuBgImageUrl", "name", "nameFont", "qrCanRegenerate", "qrNextRegenerationAt", "qrRegeneratedAt", "qrToken", "restaurantId", "showLogoInMenu", "splashDurationMs", "theme", "themeCustomColor", "tiktokUrl", "welcomeImages", "welcomeSlideSeconds", "xUrl" ],
+        "type" : "object"
+      },
+      "SettingsPublicResponse" : {
+        "properties" : {
+          "applyFontEverywhere" : {
+            "type" : "boolean"
+          },
+          "cardGlow" : {
+            "type" : "boolean"
+          },
+          "categoryCards" : {
+            "type" : "boolean"
+          },
+          "contactAddress" : {
+            "type" : [ "string", "null" ]
+          },
+          "contactPhone" : {
+            "type" : [ "string", "null" ]
+          },
+          "contactPhone2" : {
+            "type" : [ "string", "null" ]
+          },
+          "coverImageUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "coverImages" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "coverSlideSeconds" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "defaultLanguage" : {
+            "type" : "string"
+          },
+          "facebookUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "googleReviewUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "instagramUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "locationUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "logoUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "menuBgColor" : {
+            "type" : [ "string", "null" ]
+          },
+          "menuBgImageUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "nameFont" : {
+            "type" : "string"
+          },
+          "showLogoInMenu" : {
+            "type" : "boolean"
+          },
+          "splashDurationMs" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "theme" : {
+            "type" : "string"
+          },
+          "themeCustomColor" : {
+            "type" : [ "string", "null" ]
+          },
+          "tiktokUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "welcomeImages" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "welcomeSlideSeconds" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "xUrl" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "applyFontEverywhere", "cardGlow", "categoryCards", "contactAddress", "contactPhone", "contactPhone2", "coverImageUrl", "coverImages", "coverSlideSeconds", "currency", "defaultLanguage", "facebookUrl", "googleReviewUrl", "instagramUrl", "locationUrl", "logoUrl", "menuBgColor", "menuBgImageUrl", "name", "nameFont", "showLogoInMenu", "splashDurationMs", "theme", "themeCustomColor", "tiktokUrl", "welcomeImages", "welcomeSlideSeconds", "xUrl" ],
+        "type" : "object"
+      },
+      "SettingsUpdateRequest" : {
+        "properties" : {
+          "applyFontEverywhere" : {
+            "type" : [ "boolean", "null" ]
+          },
+          "cardGlow" : {
+            "type" : [ "boolean", "null" ]
+          },
+          "categoryCards" : {
+            "type" : [ "boolean", "null" ]
+          },
+          "contactAddress" : {
+            "type" : [ "string", "null" ]
+          },
+          "contactPhone" : {
+            "type" : [ "string", "null" ]
+          },
+          "contactPhone2" : {
+            "type" : [ "string", "null" ]
+          },
+          "coverImageUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "coverImages" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "coverSlideSeconds" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "currency" : {
+            "type" : [ "string", "null" ]
+          },
+          "defaultLanguage" : {
+            "type" : [ "string", "null" ]
+          },
+          "facebookUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "googleReviewUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "instagramUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "locationUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "logoUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "menuBgColor" : {
+            "type" : [ "string", "null" ]
+          },
+          "menuBgImageUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "name" : {
+            "type" : [ "string", "null" ]
+          },
+          "nameFont" : {
+            "type" : [ "string", "null" ]
+          },
+          "showLogoInMenu" : {
+            "type" : [ "boolean", "null" ]
+          },
+          "splashDurationMs" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "theme" : {
+            "type" : [ "string", "null" ]
+          },
+          "themeCustomColor" : {
+            "type" : [ "string", "null" ]
+          },
+          "tiktokUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "welcomeImages" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "welcomeSlideSeconds" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "xUrl" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
+      "SuperAdminActiveRequest" : {
+        "properties" : {
+          "active" : {
+            "type" : [ "boolean", "null" ]
+          }
+        },
+        "type" : "object"
+      },
+      "SuperAdminRestaurantAdminsRequest" : {
+        "properties" : {
+          "userIds" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "userIds" ],
+        "type" : "object"
+      },
+      "SuperAdminRestaurantRequest" : {
+        "properties" : {
+          "name" : {
+            "minLength" : 1,
+            "type" : "string"
+          },
+          "slug" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "name" ],
+        "type" : "object"
+      },
+      "SuperAdminRestaurantResponse" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "adminCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "admins" : {
+            "items" : {
+              "$ref" : "#/components/schemas/UserRef"
+            },
+            "type" : "array"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "productCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "qrToken" : {
+            "type" : [ "string", "null" ]
+          },
+          "slug" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "adminCount", "admins", "createdAt", "id", "name", "productCount", "qrToken", "slug" ],
+        "type" : "object"
+      },
+      "SuperAdminStatsResponse" : {
+        "properties" : {
+          "activeRestaurants" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "activeUsers" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "defaultPasswordAccounts" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "products" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "restaurants" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "users" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "activeRestaurants", "activeUsers", "defaultPasswordAccounts", "products", "restaurants", "users" ],
+        "type" : "object"
+      },
+      "SuperAdminUserRequest" : {
+        "properties" : {
+          "email" : {
+            "format" : "email",
+            "minLength" : 1,
+            "type" : "string"
+          },
+          "password" : {
+            "type" : [ "string", "null" ]
+          },
+          "restaurantIds" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "role" : {
+            "enum" : [ "RESTAURANT_ADMIN", "SUPER_ADMIN" ],
+            "type" : "string"
+          },
+          "username" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "email", "role" ],
+        "type" : "object"
+      },
+      "SuperAdminUserResponse" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "defaultPassword" : {
+            "type" : "boolean"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "lastLoginAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "restaurants" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RestaurantSummary"
+            },
+            "type" : "array"
+          },
+          "role" : {
+            "enum" : [ "RESTAURANT_ADMIN", "SUPER_ADMIN" ],
+            "type" : "string"
+          },
+          "username" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "active", "createdAt", "defaultPassword", "email", "id", "lastLoginAt", "restaurants", "role", "username" ],
+        "type" : "object"
+      },
+      "TagRequest" : {
+        "properties" : {
+          "color" : {
+            "type" : [ "string", "null" ]
+          },
+          "emoji" : {
+            "type" : [ "string", "null" ]
+          },
+          "isQuickFilter" : {
+            "type" : [ "boolean", "null" ]
+          },
+          "name" : {
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "minProperties" : 1,
+            "type" : "object"
+          },
+          "sortOrder" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "required" : [ "name" ],
+        "type" : "object"
+      },
+      "TagResponse" : {
+        "properties" : {
+          "color" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "emoji" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "isQuickFilter" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "type" : "object"
+          },
+          "sortOrder" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "color", "createdAt", "emoji", "id", "isQuickFilter", "name", "sortOrder" ],
+        "type" : "object"
+      },
+      "UploadResponse" : {
+        "properties" : {
+          "url" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "url" ],
+        "type" : "object"
+      },
+      "UserRef" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "username" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "active", "email", "id", "username" ],
+        "type" : "object"
+      }
+    }
+  },
+  "info" : {
+    "title" : "OpenAPI definition",
+    "version" : "v0"
+  },
+  "openapi" : "3.1.0",
+  "paths" : {
+    "/api/admin/{slug}/allergens" : {
+      "get" : {
+        "operationId" : "list_3",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AllergenResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "allergen-controller" ]
+      },
+      "post" : {
+        "operationId" : "create_3",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AllergenRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AllergenResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "allergen-controller" ]
+      }
+    },
+    "/api/admin/{slug}/allergens/{allergenId}" : {
+      "delete" : {
+        "operationId" : "delete_3",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "allergenId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "allergen-controller" ]
+      },
+      "put" : {
+        "operationId" : "update_4",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "allergenId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AllergenRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AllergenResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "allergen-controller" ]
+      }
+    },
+    "/api/admin/{slug}/categories" : {
+      "get" : {
+        "operationId" : "list_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CategoryResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "category-controller" ]
+      },
+      "post" : {
+        "operationId" : "create_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CategoryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CategoryResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "category-controller" ]
+      }
+    },
+    "/api/admin/{slug}/categories/reorder" : {
+      "post" : {
+        "operationId" : "reorder_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReorderRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "category-controller" ]
+      }
+    },
+    "/api/admin/{slug}/categories/{categoryId}" : {
+      "delete" : {
+        "operationId" : "delete_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "categoryId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "category-controller" ]
+      },
+      "put" : {
+        "operationId" : "update_3",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "categoryId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CategoryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CategoryResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "category-controller" ]
+      }
+    },
+    "/api/admin/{slug}/products" : {
+      "get" : {
+        "operationId" : "list_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ProductResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "product-controller" ]
+      },
+      "post" : {
+        "operationId" : "create_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProductRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProductResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "product-controller" ]
+      }
+    },
+    "/api/admin/{slug}/products/reorder" : {
+      "post" : {
+        "operationId" : "reorder_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReorderRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "product-controller" ]
+      }
+    },
+    "/api/admin/{slug}/products/{productId}" : {
+      "delete" : {
+        "operationId" : "delete_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "productId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "product-controller" ]
+      },
+      "put" : {
+        "operationId" : "update_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "productId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProductRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProductResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "product-controller" ]
+      }
+    },
+    "/api/admin/{slug}/settings" : {
+      "get" : {
+        "operationId" : "get",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SettingsAdminResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "settings-controller" ]
+      },
+      "put" : {
+        "operationId" : "update_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SettingsUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SettingsAdminResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "settings-controller" ]
+      }
+    },
+    "/api/admin/{slug}/settings/qr-token/regenerate" : {
+      "post" : {
+        "operationId" : "regenerateQrToken",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RegenerateQrTokenRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SettingsAdminResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "settings-controller" ]
+      }
+    },
+    "/api/admin/{slug}/tags" : {
+      "get" : {
+        "operationId" : "list",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/TagResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "tag-controller" ]
+      },
+      "post" : {
+        "operationId" : "create",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TagRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TagResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "tag-controller" ]
+      }
+    },
+    "/api/admin/{slug}/tags/reorder" : {
+      "post" : {
+        "operationId" : "reorder",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReorderRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "tag-controller" ]
+      }
+    },
+    "/api/admin/{slug}/tags/{tagId}" : {
+      "delete" : {
+        "operationId" : "delete",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "tagId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "tag-controller" ]
+      },
+      "put" : {
+        "operationId" : "update",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "tagId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TagRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TagResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "tag-controller" ]
+      }
+    },
+    "/api/admin/{slug}/uploads" : {
+      "delete" : {
+        "operationId" : "delete_4",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DeleteUploadRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "upload-controller" ]
+      },
+      "post" : {
+        "operationId" : "upload",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "context",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UploadResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "upload-controller" ]
+      }
+    },
+    "/api/auth/login" : {
+      "post" : {
+        "operationId" : "login",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LoginResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "auth-controller" ]
+      }
+    },
+    "/api/config" : {
+      "get" : {
+        "operationId" : "config",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AppConfigResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "app-config-controller" ]
+      }
+    },
+    "/api/menu/{slug}" : {
+      "get" : {
+        "operationId" : "getMenu",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "t",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PublicMenuResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "public-menu-controller" ]
+      }
+    },
+    "/api/restaurants/me" : {
+      "get" : {
+        "operationId" : "listMine",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/RestaurantSummary"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "restaurant-controller" ]
+      }
+    },
+    "/api/restaurants/{slug}/access" : {
+      "get" : {
+        "operationId" : "access",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RestaurantAccessResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "restaurant-controller" ]
+      }
+    },
+    "/api/superadmin/restaurants" : {
+      "get" : {
+        "operationId" : "listRestaurants",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SuperAdminRestaurantResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "super-admin-user-controller" ]
+      },
+      "post" : {
+        "operationId" : "createRestaurant",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SuperAdminRestaurantRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SuperAdminRestaurantResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "super-admin-user-controller" ]
+      }
+    },
+    "/api/superadmin/restaurants/{restaurantId}" : {
+      "delete" : {
+        "operationId" : "deleteRestaurant",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "restaurantId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "confirm",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "super-admin-user-controller" ]
+      },
+      "put" : {
+        "operationId" : "updateRestaurant",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "restaurantId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SuperAdminRestaurantRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SuperAdminRestaurantResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "super-admin-user-controller" ]
+      }
+    },
+    "/api/superadmin/restaurants/{restaurantId}/active" : {
+      "put" : {
+        "operationId" : "setRestaurantActive",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "restaurantId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SuperAdminActiveRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SuperAdminRestaurantResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "super-admin-user-controller" ]
+      }
+    },
+    "/api/superadmin/restaurants/{restaurantId}/admins" : {
+      "put" : {
+        "operationId" : "setRestaurantAdmins",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "restaurantId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SuperAdminRestaurantAdminsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SuperAdminRestaurantResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "super-admin-user-controller" ]
+      }
+    },
+    "/api/superadmin/stats" : {
+      "get" : {
+        "operationId" : "stats",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SuperAdminStatsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "super-admin-user-controller" ]
+      }
+    },
+    "/api/superadmin/users" : {
+      "get" : {
+        "operationId" : "listUsers",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "role",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "RESTAURANT_ADMIN", "SUPER_ADMIN" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "restaurantId",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "default" : "createdAt",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "dir",
+          "required" : false,
+          "schema" : {
+            "default" : "asc",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseSuperAdminUserResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "super-admin-user-controller" ]
+      },
+      "post" : {
+        "operationId" : "createUser",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SuperAdminUserRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SuperAdminUserResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "super-admin-user-controller" ]
+      }
+    },
+    "/api/superadmin/users/options" : {
+      "get" : {
+        "operationId" : "userOptions",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/UserRef"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "super-admin-user-controller" ]
+      }
+    },
+    "/api/superadmin/users/{userId}" : {
+      "delete" : {
+        "operationId" : "deleteUser",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "super-admin-user-controller" ]
+      },
+      "put" : {
+        "operationId" : "updateUser",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SuperAdminUserRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SuperAdminUserResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "super-admin-user-controller" ]
+      }
+    },
+    "/api/superadmin/users/{userId}/active" : {
+      "put" : {
+        "operationId" : "setUserActive",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SuperAdminActiveRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SuperAdminUserResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "super-admin-user-controller" ]
+      }
+    }
+  }
+}

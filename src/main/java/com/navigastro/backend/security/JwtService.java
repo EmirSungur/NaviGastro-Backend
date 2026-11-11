@@ -29,6 +29,10 @@ public class JwtService {
         this.expirationMinutes = expirationMinutes;
     }
 
+    public long expirationSeconds() {
+        return expirationMinutes * 60;
+    }
+
     public String generateToken(UUID userId, UserRole role) {
         Instant now = Instant.now();
         return Jwts.builder()

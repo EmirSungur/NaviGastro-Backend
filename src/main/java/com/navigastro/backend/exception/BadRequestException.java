@@ -1,9 +1,21 @@
 package com.navigastro.backend.exception;
 
-/** Girdi biçimsel olarak geçerli ama iş kuralını ihlal ediyor — ör. başka restorana ait bir kaydın ürüne bağlanmaya çalışılması. */
-public class BadRequestException extends RuntimeException {
+import java.util.Map;
+import org.springframework.http.HttpStatus;
 
-    public BadRequestException(String message) {
-        super(message);
+/** Girdi biçimsel olarak geçerli ama iş kuralını ihlal ediyor. */
+public class BadRequestException extends ApiException {
+
+    public BadRequestException(ErrorCode code, String message) {
+        super(code, message, null);
+    }
+
+    public BadRequestException(ErrorCode code, String message, Map<String, Object> params) {
+        super(code, message, params);
+    }
+
+    @Override
+    public HttpStatus status() {
+        return HttpStatus.BAD_REQUEST;
     }
 }

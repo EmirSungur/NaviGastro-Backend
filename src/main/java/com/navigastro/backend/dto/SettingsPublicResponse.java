@@ -1,36 +1,37 @@
 package com.navigastro.backend.dto;
 
+import org.jspecify.annotations.Nullable;
 import com.navigastro.backend.entity.Settings;
 import java.util.List;
 
-/** Müşteri menüsünde kullanılır — get_public_menu RPC'sindeki gibi qrToken asla dahil edilmez. */
+/** Müşteri menüsünde kullanılır — qrToken asla dahil edilmez. */
 public record SettingsPublicResponse(
         String name,
-        String logoUrl,
+        @Nullable String logoUrl,
         boolean showLogoInMenu,
-        String coverImageUrl,
+        @Nullable String coverImageUrl,
         List<String> coverImages,
         int coverSlideSeconds,
         int splashDurationMs,
         String currency,
         String defaultLanguage,
         String theme,
-        String themeCustomColor,
-        String menuBgColor,
-        String menuBgImageUrl,
+        @Nullable String themeCustomColor,
+        @Nullable String menuBgColor,
+        @Nullable String menuBgImageUrl,
         String nameFont,
         boolean applyFontEverywhere,
         boolean categoryCards,
         boolean cardGlow,
-        String googleReviewUrl,
-        String instagramUrl,
-        String tiktokUrl,
-        String xUrl,
-        String facebookUrl,
-        String contactPhone,
-        String contactPhone2,
-        String contactAddress,
-        String locationUrl,
+        @Nullable String googleReviewUrl,
+        @Nullable String instagramUrl,
+        @Nullable String tiktokUrl,
+        @Nullable String xUrl,
+        @Nullable String facebookUrl,
+        @Nullable String contactPhone,
+        @Nullable String contactPhone2,
+        @Nullable String contactAddress,
+        @Nullable String locationUrl,
         List<String> welcomeImages,
         int welcomeSlideSeconds) {
 

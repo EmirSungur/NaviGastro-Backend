@@ -1,5 +1,8 @@
 package com.navigastro.backend.service;
 
+import com.navigastro.backend.exception.UnauthorizedException;
+import java.util.Map;
+import com.navigastro.backend.exception.ErrorCode;
 import com.navigastro.backend.dto.SettingsAdminResponse;
 import com.navigastro.backend.dto.SettingsPublicResponse;
 import com.navigastro.backend.dto.SettingsUpdateRequest;
@@ -9,12 +12,10 @@ import com.navigastro.backend.entity.User;
 import com.navigastro.backend.exception.BadRequestException;
 import com.navigastro.backend.repository.SettingsRepository;
 import com.navigastro.backend.repository.UserRepository;
-import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,7 +25,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class SettingsService {
 
     /** QR kodu ayda en fazla bu kadar (1) kez yenilenebilir. */
-    private static final Duration QR_REGENERATE_COOLDOWN = Duration.ofDays(30);
 
     private final SettingsRepository settingsRepository;
     private final RestaurantService restaurantService;
@@ -63,9 +63,9 @@ public class SettingsService {
     public SettingsAdminResponse regenerateQrToken(UUID userId, String slug, String password) {
         Restaurant restaurant = restaurantService.requireAdminAccess(userId, slug);
 
-        User user = userRepository.findById(userId).orElseThrow(() -> new BadCredentialsException("Şifre hatalı"));
+        User user = userRepository.findById(userId).orElseThrow(() -> new UnauthorizedException(ErrorCode.WRONG_PASSWORD, "Şifre hatalı"));
         if (!passwordEncoder.matches(password, user.getPasswordHash())) {
-            throw new BadCredentialsException("Şifre hatalı");
+            throw new UnauthorizedException(ErrorCode.WRONG_PASSWORD, "Şifre hatalı");
         }
 
         Settings settings = settingsRepository.findByRestaurantId(restaurant.getId()).orElseGet(() -> {
@@ -75,11 +75,13 @@ public class SettingsService {
         });
 
         if (settings.getQrRegeneratedAt() != null) {
-            Instant nextAllowed = settings.getQrRegeneratedAt().plus(QR_REGENERATE_COOLDOWN);
+            Instant nextAllowed = QrPolicy.nextAllowed(settings.getQrRegeneratedAt());
             if (nextAllowed.isAfter(Instant.now())) {
                 long daysLeft = Math.max(1, ChronoUnit.DAYS.between(Instant.now(), nextAllowed));
                 throw new BadRequestException(
-                        "Bu ay için QR yenileme hakkınız kalmadı. " + daysLeft + " gün sonra tekrar deneyin.");
+                        ErrorCode.QR_REGENERATE_LIMIT,
+                        "Bu ay için QR yenileme hakkınız kalmadı. " + daysLeft + " gün sonra tekrar deneyin.",
+                        Map.of("daysLeft", daysLeft));
             }
         }
 

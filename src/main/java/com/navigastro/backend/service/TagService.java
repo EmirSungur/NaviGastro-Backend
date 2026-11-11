@@ -1,5 +1,6 @@
 package com.navigastro.backend.service;
 
+import com.navigastro.backend.exception.ErrorCode;
 import com.navigastro.backend.dto.TagRequest;
 import com.navigastro.backend.dto.TagResponse;
 import com.navigastro.backend.entity.Restaurant;
@@ -70,7 +71,7 @@ public class TagService {
     private Tag requireOwned(UUID restaurantId, UUID tagId) {
         return tagRepository
                 .findByIdAndRestaurantId(tagId, restaurantId)
-                .orElseThrow(() -> new NotFoundException("Etiket bulunamadı: " + tagId));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.TAG_NOT_FOUND, "Etiket bulunamadı: " + tagId));
     }
 
     private void apply(Tag tag, TagRequest r) {

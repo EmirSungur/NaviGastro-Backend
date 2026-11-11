@@ -20,6 +20,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
+    private final com.navigastro.backend.repository.UserRepository userRepository;
 
     @Override
     protected void doFilterInternal(
@@ -30,6 +31,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (header != null && header.startsWith("Bearer ")) {
             try {
                 JwtService.AuthenticatedUser user = jwtService.parse(header.substring(7));
+                // Devre dışı bırakılan ya da silinen kullanıcının eski token'ı da geçersiz sayılır.
+                if (!userRepository.existsByIdAndActiveTrue(user.id())) {
+                    SecurityContextHolder.clearContext();
+                    filterChain.doFilter(request, response);
+                    return;
+                }
                 var authentication = new UsernamePasswordAuthenticationToken(
                         user.id().toString(),
                         null,

@@ -1,5 +1,6 @@
 package com.navigastro.backend.service;
 
+import com.navigastro.backend.exception.ErrorCode;
 import com.navigastro.backend.dto.ProductRequest;
 import com.navigastro.backend.dto.ProductResponse;
 import com.navigastro.backend.entity.Allergen;
@@ -78,7 +79,7 @@ public class ProductService {
     private Product requireOwned(UUID restaurantId, UUID productId) {
         return productRepository
                 .findByIdAndRestaurantId(productId, restaurantId)
-                .orElseThrow(() -> new NotFoundException("Ürün bulunamadı: " + productId));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.PRODUCT_NOT_FOUND, "Ürün bulunamadı: " + productId));
     }
 
     /** Kategori, alerjen ve etiketlerin ürünle aynı restorana ait olduğunu doğrular. */
@@ -87,6 +88,7 @@ public class ProductService {
             Category category = categoryRepository
                     .findByIdAndRestaurantId(r.categoryId(), restaurantId)
                     .orElseThrow(() -> new BadRequestException(
+                            ErrorCode.INVALID_CATEGORY,
                             "Geçersiz kategori: başka bir restorana ait veya var olmayan bir kategori"));
             product.setCategory(category);
         } else {
@@ -118,6 +120,7 @@ public class ProductService {
         List<Allergen> found = allergenRepository.findByIdInAndRestaurantId(allergenIds, restaurantId);
         if (found.size() != new HashSet<>(allergenIds).size()) {
             throw new BadRequestException(
+                    ErrorCode.INVALID_ALLERGENS,
                     "Geçersiz allergen_ids: başka bir restorana ait veya var olmayan bir alerjen eklenmeye çalışıldı");
         }
         return new LinkedHashSet<>(found);
@@ -130,6 +133,7 @@ public class ProductService {
         List<Tag> found = tagRepository.findByIdInAndRestaurantId(tagIds, restaurantId);
         if (found.size() != new HashSet<>(tagIds).size()) {
             throw new BadRequestException(
+                    ErrorCode.INVALID_TAGS,
                     "Geçersiz tag_ids: başka bir restorana ait veya var olmayan bir etiket eklenmeye çalışıldı");
         }
         return new LinkedHashSet<>(found);
