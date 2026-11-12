@@ -15,7 +15,7 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-/** Restoran erişim/yetki kontrollerinin merkezi yeri — diğer tüm domain servisleri tenant kontrolü için requireAdminAccess'i çağırır. */
+/** Yetki kontrolünün merkezi: diğer servisler requireAdminAccess'i çağırır. */
 @Service
 @RequiredArgsConstructor
 public class RestaurantService {
@@ -41,13 +41,7 @@ public class RestaurantService {
         return restaurantAdminRepository.existsByUserIdAndRestaurantId(userId, restaurantId);
     }
 
-    /**
-     * Slug'a göre restoranı bulur ve kullanıcının erişim hakkını doğrular.
-     *
-     * <p>Normal kullanıcı yalnızca kendi restoranlarına erişebilir. Süper admin ise
-     * destek/denetim amacıyla her restorana erişebilir — rol sorgusu yalnızca üyelik
-     * kontrolü başarısız olduğunda çalışır, yani normal akışa ek maliyet getirmez.
-     */
+    /** Slug'a göre restoranı bulur ve erişimi doğrular. Süper admin her restorana erişir; rol sorgusu yalnızca üyelik başarısızsa çalışır. */
     public Restaurant requireAdminAccess(UUID userId, String slug) {
         Restaurant restaurant = requireBySlug(slug);
         if (isAdminOf(userId, restaurant.getId()) || isSuperAdmin(userId)) {
@@ -63,10 +57,6 @@ public class RestaurantService {
                 .orElse(false);
     }
 
-    /**
-     * Kullanıcı bu restoranı yönetiyor mu, yoksa süper admin olarak mı görüntülüyor?
-     * Frontend bu bilgiyle "başkasının restoranındasın" uyarısını ve düzenleme kilidini gösterir.
-     */
     public boolean isSuperAdminView(UUID userId, UUID restaurantId) {
         return !isAdminOf(userId, restaurantId) && isSuperAdmin(userId);
     }

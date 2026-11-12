@@ -9,11 +9,7 @@ import java.util.Deque;
 import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Component;
 
-/**
- * Herkese açık değerlendirme ucunun kötüye kullanımını (mail bombalama) sınırlar. Değerlendirmeler veritabanında
- * tutulmadığı için sayaçlar bellektedir; tek sunuculu kurulum için yeterlidir (bkz. LoginAttemptService).
- * İki sınır: aynı kişi (IP) için 10 dakikada en çok 5, bir restoran için saatte en çok 60 değerlendirme.
- */
+/** Mail bombalamaya karşı: IP başına 10 dk'da 5, restoran başına saatte 60. Sayaçlar bellekte (tek sunucu için yeterli). */
 @Component
 public class FeedbackRateLimiter {
 
@@ -25,10 +21,9 @@ public class FeedbackRateLimiter {
 
     private final ConcurrentHashMap<String, Deque<Instant>> hits = new ConcurrentHashMap<>();
 
-    /** Sınır aşılmadıysa bu denemeyi sayar; aşıldıysa TooManyRequestsException fırlatır. */
     public void check(String slug, String clientId) {
         if (hits.size() > MAX_KEYS) {
-            hits.clear(); // bellek sınırı: saldırı altında sayaçları sıfırlamak, belleği şişirmekten iyidir
+            hits.clear(); // Saldırı altında sayaçları sıfırlamak belleği şişirmekten iyi.
         }
         Instant now = Instant.now();
         take("c:" + slug + "|" + clientId, PER_CLIENT_MAX, PER_CLIENT_WINDOW, now);

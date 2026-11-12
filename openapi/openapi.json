@@ -213,6 +213,11 @@
       },
       "FeedbackReasonItem" : {
         "properties" : {
+          "category" : {
+            "maxLength" : 10,
+            "minLength" : 0,
+            "type" : "string"
+          },
           "id" : {
             "maxLength" : 40,
             "minLength" : 0,

@@ -43,7 +43,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
-/** Tüm /api/superadmin/** yolları SecurityConfig'te SUPER_ADMIN rolüne kısıtlıdır. */
+/** /api/superadmin/** yolları SecurityConfig'te SUPER_ADMIN'e kısıtlı. */
 @RestController
 @RequestMapping("/api/superadmin")
 @RequiredArgsConstructor
@@ -61,7 +61,7 @@ public class SuperAdminUserController {
         return superAdminStatsService.stats();
     }
 
-    /** flag: defaultPassword | neverLoggedIn ("dikkat gerektirenler" şeridinden gelen filtreler). */
+    /** flag: defaultPassword | neverLoggedIn. */
     @GetMapping("/users")
     public PageResponse<SuperAdminUserResponse> listUsers(
             @RequestParam(defaultValue = "0") int page,
@@ -77,7 +77,6 @@ public class SuperAdminUserController {
                 page, size, q, role, restaurantId, status, flag, sort, "desc".equalsIgnoreCase(dir));
     }
 
-    /** Yönetici atama listesi için tüm kullanıcıların kısa bilgisi. */
     @GetMapping("/users/options")
     public List<UserRef> userOptions() {
         return superAdminUserService.options();
@@ -88,7 +87,7 @@ public class SuperAdminUserController {
         return superAdminUserService.create(request);
     }
 
-    /** Birden fazla kullanıcıya aynı işlem (etkinleştir / devre dışı bırak / restorana ekle); her biri ayrı denenir. */
+    /** Her kullanıcı ayrı denenir (kısmi başarı olabilir). */
     @PostMapping("/users/bulk")
     public BulkUserActionResponse bulk(Authentication authentication, @Valid @RequestBody BulkUserActionRequest request) {
         return superAdminBulkService.apply(CurrentUser.id(authentication), request);
@@ -113,19 +112,17 @@ public class SuperAdminUserController {
         superAdminUserService.delete(CurrentUser.id(authentication), userId);
     }
 
-    /** Yeni müşteri: restoran + yönetici + atama tek adımda (biri başarısızsa hiçbiri oluşmaz). */
+    /** Restoran + yönetici + atama tek işlemde. */
     @PostMapping("/onboarding")
     public OnboardingResponse onboard(@Valid @RequestBody OnboardingRequest request) {
         return superAdminOnboardingService.onboard(request);
     }
 
-    /** Restoran listesi (yöneticiler, ürün sayısı, menü token'ı ile); kullanıcıya restoran atarken seçim listesi de buradan gelir. */
     @GetMapping("/restaurants")
     public List<SuperAdminRestaurantResponse> listRestaurants() {
         return superAdminRestaurantService.list();
     }
 
-    /** Restoran adından okunur, boş bir adres önerir (yeni müşteri/restoran formunda canlı gösterilir). */
     @GetMapping("/restaurants/slug-suggestion")
     public SlugSuggestionResponse suggestSlug(@RequestParam String name) {
         return new SlugSuggestionResponse(superAdminRestaurantService.suggestSlug(name));
@@ -154,7 +151,6 @@ public class SuperAdminUserController {
         return superAdminRestaurantService.setAdmins(restaurantId, request.userIds());
     }
 
-    /** Menü yedeği: ayarlar, kategoriler, ürünler, alerjenler, etiketler ve görseller tek ZIP olarak iner. */
     @GetMapping("/restaurants/{restaurantId}/backup")
     public ResponseEntity<StreamingResponseBody> backupRestaurant(@PathVariable UUID restaurantId) {
         RestaurantBackupService.Prepared prepared = restaurantBackupService.prepare(restaurantId);

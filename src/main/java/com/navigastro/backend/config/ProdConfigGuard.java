@@ -4,10 +4,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
-/**
- * "prod" profilinde geliştirme varsayılanlarıyla açılmayı engeller: JWT sırrı veya
- * veritabanı şifresi varsayılan değerdeyse uygulama başlamaz.
- */
+/** Prod'da geliştirme varsayılanlarıyla (JWT sırrı, DB şifresi) açılmayı engeller. */
 @Component
 @Profile("prod")
 public class ProdConfigGuard {

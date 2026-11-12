@@ -1,4 +1,4 @@
-# Yerel geliştirme. Değerler ortam değişkenleriyle ezilebilir.
+# Yerel geliştirme.
 spring:
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/${DB_NAME:navigastro}}
@@ -7,7 +7,7 @@ spring:
 
   flyway:
     placeholders:
-      # Seed verisindeki görsel adreslerinin kökü (veritabanına mutlak URL yazılır).
+      # Seed görsel adreslerinin kökü.
       imageBaseUrl: ${IMAGE_BASE_URL:http://localhost:8080}
 
 navigastro:

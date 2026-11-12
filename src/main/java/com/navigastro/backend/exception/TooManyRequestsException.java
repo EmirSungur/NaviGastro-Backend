@@ -3,7 +3,6 @@ package com.navigastro.backend.exception;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 
-/** Çok fazla istek / deneme. */
 public class TooManyRequestsException extends ApiException {
 
     public TooManyRequestsException(ErrorCode code, String message) {

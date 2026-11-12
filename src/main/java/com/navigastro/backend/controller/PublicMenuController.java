@@ -23,14 +23,13 @@ public class PublicMenuController {
     private final MenuService menuService;
     private final FeedbackService feedbackService;
 
-    /** Herkese açık — /menu/[slug]?t=token frontend rotasının karşılığı. */
     @GetMapping("/{slug}")
     public PublicMenuResponse getMenu(
             @PathVariable String slug, @RequestParam(value = "t", required = false) String token) {
         return menuService.getPublicMenu(slug, token);
     }
 
-    /** Müşteri değerlendirmesi: veritabanına yazılmaz, restoranın değerlendirme e-postasına gönderilir. */
+    /** Değerlendirme veritabanına yazılmaz, e-postayla iletilir. */
     @PostMapping("/{slug}/feedback")
     public void sendFeedback(
             @PathVariable String slug,

@@ -35,17 +35,12 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        // sendError() sonrası Tomcat /error'a yönlendirir ve zincir bu
-                        // yönlendirmede yeniden çalışır. O anda SecurityContext boş olduğu
-                        // için istek anonim görünür ve gerçek durum kodunun (ör. 403)
-                        // üzerine 401 yazılırdı. Hata yönlendirmesini muaf tutuyoruz.
+                        // sendError sonrası /error yönlendirmesinde SecurityContext boş kalır ve 403'ün üzerine 401 yazılırdı: /error muaf.
                         .dispatcherTypeMatchers(DispatcherType.ERROR)
                         .permitAll()
                         .requestMatchers("/api/auth/**", "/api/menu/**", "/api/config", "/uploads/**", "/v3/api-docs/**")
                         .permitAll()
-                        // Süper admin paneli yalnızca platform sahibine açık. Kullanıcı
-                        // oluşturma/silme gibi işlemler burada olduğu için rol kontrolü
-                        // servis katmanına bırakılmıyor, girişte kesiliyor.
+                        // Süper admin uçları yalnızca platform sahibine: rol kontrolü girişte kesilir.
                         .requestMatchers("/api/superadmin/**")
                         .hasRole(UserRole.SUPER_ADMIN.name())
                         .anyRequest()
@@ -54,16 +49,13 @@ public class SecurityConfig {
                         // Kimlik yok/geçersiz -> 401
                         .authenticationEntryPoint((request, response, authException) ->
                                 response.sendError(HttpServletResponse.SC_UNAUTHORIZED))
-                        // Kimlik var ama yetki yetersiz (ör. restoran admini süper admin
-                        // ucunu çağırıyor) -> 403. Frontend bu ikisini ayırt edebilmeli:
-                        // 401'de login'e yönlendirilir, 403'te "yetkiniz yok" gösterilir.
+                        // Yetki yetersiz -> 403 (frontend 401'de login'e, 403'te "yetkiniz yok"a yönlendirir).
                         .accessDeniedHandler((request, response, deniedException) ->
                                 response.sendError(HttpServletResponse.SC_FORBIDDEN)))
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
 
-    /** Ayrı origin'de çalışan Next.js frontend'inin (varsayılan localhost:3000) API'yi çağırabilmesi için. */
     @Bean
     CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();

@@ -1,10 +1,6 @@
 #!/usr/bin/env bash
-# Sunucuda çalışır: iki repoyu günceller, prod'u yeniden kurar ve açılışı doğrular.
-#
-#   cd /opt/navigastro/NaviGastro-Backend/deploy && ./deploy.sh
-#
-# Önkoşullar: backend ve frontend repoları yan yana klonlu, bu klasörde .env.prod dolu (bkz. SUNUCU.md).
-# GitHub'dan da tetiklenebilir: .github/workflows/deploy-production.yml
+# Sunucuda çalışır: repoları günceller, prod'u yeniden kurar, açılışı doğrular.
+# cd /opt/navigastro/NaviGastro-Backend/deploy && ./deploy.sh
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -24,7 +20,7 @@ git -C "$FRONTEND_REPO" pull --ff-only
 echo "    backend : $(git -C "$BACKEND_REPO" rev-parse --short HEAD) ($(git -C "$BACKEND_REPO" branch --show-current))"
 echo "    frontend: $(git -C "$FRONTEND_REPO" rev-parse --short HEAD) ($(git -C "$FRONTEND_REPO" branch --show-current))"
 
-# Geri dönüş için bir önceki sürümün commit'lerini kaydet.
+# Geri dönüş için önceki commit'leri kaydet.
 mkdir -p .deploy
 {
   date -Is

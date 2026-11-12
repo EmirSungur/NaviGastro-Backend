@@ -1,6 +1,4 @@
-# Otomatik testler: geliştirme veritabanından ayrı, tek kullanımlık bir veritabanı kullanır.
-# Yerelde: docker compose -f docker-compose.test.yml up -d   (kök klasörde, port 5434)
-# CI'da  : DB_URL ortam değişkeniyle servis veritabanı verilir.
+# Testler: ayrı, tek kullanımlık veritabanı (yerelde docker-compose.test.yml, CI'da DB_URL).
 spring:
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5434/navigastro_test}

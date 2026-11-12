@@ -19,13 +19,7 @@ import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
-/**
- * API sözleşmesi bekçisi. Backend'in gerçek API şeklini (springdoc) {@code openapi/openapi.json} ile karşılaştırır.
- * API değişirse bu test kırılır; böylece değişiklik fark edilmeden frontend ile ayrışamaz.
- *
- * <p>Bilerek değiştirdiyseniz: {@code ./mvnw test -Dopenapi.update=true} ile dosyayı güncelleyin, sonra frontend'de
- * {@code npm run gen:api} çalıştırıp tipleri yeniden üretin.
- */
+/** API sözleşmesi bekçisi: gerçek API'yi openapi/openapi.json ile karşılaştırır. Bilerek değiştirdiyseniz: ./mvnw test -Dopenapi.update=true, sonra frontend'de npm run gen:api. */
 @SpringBootTest
 @AutoConfigureMockMvc
 class OpenApiContractTest {
@@ -47,11 +41,11 @@ class OpenApiContractTest {
                 .enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)
                 .build();
         JsonNode node = mapper.readTree(raw);
-        // Sunucu adresi isteğe göre değişir; sözleşmenin parçası değildir.
+        // Sunucu adresi sözleşmenin parçası değil.
         if (node instanceof ObjectNode obj) {
             obj.remove("servers");
         }
-        // Anahtarlar sıralı yazılsın ki çıktı deterministik olsun.
+        // Çıktı deterministik olsun.
         Object sorted = sort(mapper.convertValue(node, Object.class));
         String actual = mapper.writeValueAsString(sorted) + System.lineSeparator();
 

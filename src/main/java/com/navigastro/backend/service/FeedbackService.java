@@ -19,15 +19,11 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-/**
- * Müşteri değerlendirmesini doğrular ve restoranın değerlendirme e-postasına gönderir.
- * Değerlendirme veritabanına YAZILMAZ; yalnızca e-posta olarak iletilir.
- */
+/** Değerlendirmeyi doğrular ve e-postayla iletir; veritabanına yazılmaz. */
 @Service
 @RequiredArgsConstructor
 public class FeedbackService {
-
-    /** Bu puan ve altı "olumsuz" sayılır: sebep yazmak zorunlu olur ve e-posta konusu uyarı taşır. */
+    /** Bu puan ve altı olumsuz: sebep zorunlu, mail konusu uyarı taşır. */
     static final int LOW_RATING_MAX = 2;
 
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
@@ -81,7 +77,6 @@ public class FeedbackService {
         mailService.send(to.trim(), subject(settingsName, request, low), body(settingsName, request, chosen, comment, reasons, low));
     }
 
-    /** Müşterinin seçtiği sebep kimliklerini restoranın güncel listesine göre Türkçe metne çevirir; bilinmeyen kimlik reddedilir. */
     private static List<String> reasonLabels(Settings settings, List<String> ids) {
         if (ids == null || ids.isEmpty()) {
             return List.of();
@@ -129,7 +124,7 @@ public class FeedbackService {
         return "★".repeat(n) + "☆".repeat(5 - n) + " (" + n + "/5)";
     }
 
-    /** E-posta başlığına satır sonu sokulamasın (başlık enjeksiyonu). */
+    /** Başlığa satır sonu sokulamasın. */
     private static String oneLine(String s) {
         return s == null ? "" : s.replaceAll("[\\r\\n]+", " ").trim();
     }

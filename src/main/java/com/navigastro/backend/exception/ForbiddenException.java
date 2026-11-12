@@ -3,7 +3,6 @@ package com.navigastro.backend.exception;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 
-/** Kullanıcı doğrulanmış ama bu işlem için yetkisi yok. */
 public class ForbiddenException extends ApiException {
 
     public ForbiddenException(ErrorCode code, String message) {

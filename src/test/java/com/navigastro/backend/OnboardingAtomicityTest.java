@@ -13,10 +13,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-/**
- * Yeni müşteri akışının "hepsi ya da hiçbiri" davranışı. Bilerek @Transactional DEĞİL: test işlemi olsaydı
- * servis içindeki geri alma görünmez olurdu. Hata yolunda hiçbir şey yazılmaması gerektiği için test veritabanı kirlenmez.
- */
+/** Hepsi ya da hiçbiri; bilerek @Transactional DEĞİL (aksi halde servis içi geri alma görünmez olurdu). */
 @SpringBootTest
 @AutoConfigureMockMvc
 class OnboardingAtomicityTest {
@@ -36,7 +33,7 @@ class OnboardingAtomicityTest {
         if (!m.find()) throw new IllegalStateException(login);
         String auth = "Bearer " + m.group(1);
 
-        // Yönetici e-postası zaten kullanımda: yönetici oluşturulamaz, restoran da oluşmamalı.
+        // E-posta kullanımda: yönetici oluşmaz, restoran da oluşmamalı.
         mvc.perform(post("/api/superadmin/onboarding")
                         .header("Authorization", auth)
                         .contentType(MediaType.APPLICATION_JSON)

@@ -20,7 +20,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Tek çağrıda ayarlar + kategoriler + ürünler + alerjenler + etiketleri birleştirir; qr_token response'a hiç dahil edilmez. */
 @Service
 @RequiredArgsConstructor
 public class MenuService {
@@ -71,7 +70,7 @@ public class MenuService {
                 .map(TagResponse::from)
                 .toList();
 
-        // Personel yalnızca e-posta ile değerlendirme açıkken menüye girer; kapalıyken boş liste döner.
+        // Personel yalnızca e-posta modu açıkken.
         var staff = settings != null && Boolean.TRUE.equals(settings.getFeedbackByEmail())
                 ? staffRepository.findByRestaurantIdOrderBySortOrderAsc(restaurant.getId()).stream()
                         .map(StaffResponse::from)

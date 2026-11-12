@@ -7,7 +7,6 @@ import com.navigastro.backend.service.QrPolicy;
 import java.util.List;
 import java.util.UUID;
 
-/** Admin panelinde kullanılır — public menü cevabından farklı olarak qrToken içerir. */
 public record SettingsAdminResponse(
         UUID restaurantId,
         String name,
@@ -21,7 +20,7 @@ public record SettingsAdminResponse(
         String defaultLanguage,
         @Nullable String qrToken,
         @Nullable Instant qrRegeneratedAt,
-        /** Bir sonraki QR yenilemenin izinli olduğu an (kural backend'de: QrPolicy). Hiç yenilenmediyse null. */
+        /** Sonraki QR yenilemenin izinli olduğu an (null = hiç yenilenmedi). */
         @Nullable Instant qrNextRegenerationAt,
         boolean qrCanRegenerate,
         String theme,

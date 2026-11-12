@@ -12,7 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-/** Kullanıcı adı bulunamasa da e-posta/şifre hatasıyla aynı genel mesaj döner — enumeration riskini azaltmak için. */
+/** Kullanıcı adı bulunamasa da aynı genel hata döner (kullanıcı keşfini azaltır). */
 @Service
 @RequiredArgsConstructor
 public class AuthService {

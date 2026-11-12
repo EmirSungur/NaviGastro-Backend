@@ -17,10 +17,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Müşteri değerlendirmesi: ayar doğrulaması, zorunlu sebep kuralı, personel seçimi, QR token ve hız sınırı.
- * Test profilinde SMTP yoktur; e-posta gönderilmez (log'a yazılır), bu yüzden başarılı istek 200 döner.
- */
+/** Değerlendirme: ayar doğrulaması, sebep kuralı, personel, token, hız sınırı. Test profilinde SMTP yok: mail log'a yazılır. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
@@ -55,7 +52,7 @@ class FeedbackTests {
         token = t.group(1);
     }
 
-    /** Her test kendi "müşteri IP"siyle gelir: hız sınırı sayaçları testler arasında karışmasın. */
+    /** Hız sınırı testler arasında karışmasın diye her test kendi IP'siyle gelir. */
     private static RequestPostProcessor ip(String addr) {
         return req -> {
             req.setRemoteAddr(addr);
@@ -182,8 +179,33 @@ class FeedbackTests {
 
         String low = "{\"tableNumber\":\"3\",\"staffId\":null,\"serviceRating\":1,\"foodRating\":5,\"speedRating\":5,\"comment\":null,\"reasons\":[\"%s\"]}";
         send("10.1.0.9", token, low.formatted("parking")).andExpect(status().isOk());
-        // varsayılan sebepler artık geçerli değil: yönetici listeyi değiştirdi
+        // Yönetici listeyi değiştirdi: varsayılan sebepler artık geçersiz.
         send("10.1.0.9", token, low.formatted("cold_food"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("FEEDBACK_REASON_INVALID"));
+    }
+
+    @Test
+    void defaultReasonsAreGroupedByRatingArea() throws Exception {
+        mvc.perform(get("/api/menu/" + SLUG).param("t", token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.settings.feedbackReasons[?(@.id=='cold_food')].category").value(org.hamcrest.Matchers.hasItem("food")))
+                .andExpect(jsonPath("$.settings.feedbackReasons[?(@.id=='slow_service')].category").value(org.hamcrest.Matchers.hasItem("speed")))
+                .andExpect(jsonPath("$.settings.feedbackReasons[?(@.id=='wrong_order')].category").value(org.hamcrest.Matchers.hasItem("service")));
+    }
+
+    @Test
+    void reasonCategoryIsStoredAndValidated() throws Exception {
+        mvc.perform(put("/api/admin/" + SLUG + "/settings")
+                        .header("Authorization", auth)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"feedbackReasons\":[{\"id\":\"p\",\"category\":\"speed\",\"name\":{\"tr\":\"Bekleme uzundu\"}}]}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.feedbackReasons[0].category").value("speed"));
+        mvc.perform(put("/api/admin/" + SLUG + "/settings")
+                        .header("Authorization", auth)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"feedbackReasons\":[{\"id\":\"p\",\"category\":\"nope\",\"name\":{\"tr\":\"X\"}}]}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("FEEDBACK_REASON_INVALID"));
     }

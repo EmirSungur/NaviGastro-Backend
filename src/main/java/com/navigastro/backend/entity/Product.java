@@ -28,7 +28,7 @@ import lombok.Setter;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/** allergens/tags ilişkisi kasıtlı olarak tek yönlü — geri referans hiçbir yerde sorgulanmıyor, çift yönlü olması gereksiz döngü riski taşır. */
+/** allergens/tags kasıtlı tek yönlü (çift yönlü gereksiz döngü riski). */
 @Entity
 @Table(name = "products")
 @Getter

@@ -12,7 +12,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/** Kullanıcı ↔ restoran admin üyeliği (çoktan çoğa); yetki kontrolü servis katmanında bu tablo üzerinden yapılır. */
 @Entity
 @Table(
         name = "restaurant_admins",

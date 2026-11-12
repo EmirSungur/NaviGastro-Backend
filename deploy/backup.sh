@@ -1,10 +1,7 @@
 #!/usr/bin/env bash
-# Veritabanı ve yüklenen görselleri yedekler. Sunucuda cron ile günlük çalıştırın (bkz. SUNUCU.md).
-#
-#   BACKUP_DIR=/var/backups/navigastro ./backup.sh
-#
-# Yedekler BACKUP_DIR altına yazılır, KEEP_DAYS günden eski olanlar silinir (yalnızca bu betiğin ürettiği dosyalar).
-# Yedekler tek başına yeterli değil: aynı sunucuda durduğu için BACKUP_DIR'i başka bir diske/makineye de kopyalayın.
+# DB + yüklenen görsel yedeği; cron ile günlük çalıştırın (bkz. SUNUCU.md).
+# Kullanım: BACKUP_DIR=/var/backups/navigastro ./backup.sh
+# Yedekler aynı sunucuda durur: BACKUP_DIR'i başka diske/makineye de kopyalayın.
 set -euo pipefail
 
 cd "$(dirname "$0")"

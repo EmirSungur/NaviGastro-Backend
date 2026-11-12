@@ -6,11 +6,7 @@ import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Service;
 
-/**
- * Şifre denemelerine karşı basit, bellek içi koruma: aynı kullanıcı kimliği için
- * art arda {@value #MAX_FAILURES} hatalı denemeden sonra {@value #LOCK_MINUTES} dakika kilitler.
- * Tek sunuculu kurulum için yeterlidir; çok sunuculu ortamda paylaşılan bir depoya taşınmalı.
- */
+/** Bellek içi: art arda {@value #MAX_FAILURES} hatada {@value #LOCK_MINUTES} dk kilit. Tek sunucu için yeterli. */
 @Service
 public class LoginAttemptService {
 

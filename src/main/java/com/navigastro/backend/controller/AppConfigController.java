@@ -7,7 +7,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Herkese açık, gizli olmayan uygulama sınırları. */
 @RestController
 @RequestMapping("/api/config")
 @RequiredArgsConstructor

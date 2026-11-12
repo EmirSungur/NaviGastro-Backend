@@ -33,7 +33,6 @@ public class StaffService {
         Restaurant restaurant = restaurantService.requireAdminAccess(userId, slug);
         StaffMember staff = new StaffMember();
         staff.setRestaurantId(restaurant.getId());
-        // Yeni personel listenin sonuna eklenir.
         staff.setSortOrder(staffRepository.findByRestaurantIdOrderBySortOrderAsc(restaurant.getId()).size());
         apply(staff, request);
         return StaffResponse.from(staffRepository.save(staff));
@@ -80,7 +79,6 @@ public class StaffService {
         staff.setPhotoUrl(r.photoUrl() == null || r.photoUrl().isBlank() ? null : r.photoUrl());
     }
 
-    /** Fotoğraf değiştirildi ya da personel silindi: eski dosya diskte artık gereksiz. */
     private void deletePhotoIfReplaced(UUID restaurantId, String oldUrl, String newUrl) {
         if (oldUrl != null && !oldUrl.equals(newUrl)) {
             fileStorageService.delete(restaurantId, FileStorageService.relativePathFromUrl(oldUrl));

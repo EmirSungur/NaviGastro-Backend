@@ -9,7 +9,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ProductRepository extends JpaRepository<Product, UUID> {
 
-    /** allergens/tags'i tek sorguda çeker — aksi halde N+1 ve DTO dönüşümünde LazyInitializationException riski var. */
+    /** allergens/tags tek sorguda: N+1 ve LazyInitializationException'ı önler. */
     @EntityGraph(attributePaths = {"allergens", "tags"})
     List<Product> findByRestaurantIdOrderBySortOrderAsc(UUID restaurantId);
 

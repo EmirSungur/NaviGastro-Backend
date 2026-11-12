@@ -1,8 +1,4 @@
-# Ortak ayarlar. Ortama özel değerler application-{dev,test,prod}.yml dosyalarındadır.
-#
-#   dev  : yerel geliştirme (profil verilmezse bu seçilir)
-#   test : otomatik testler (ayrı veritabanı, geliştirme verisine dokunmaz)
-#   prod : canlı — tüm gizli değerler ortam değişkeniyle ZORUNLU, varsayılan yok
+# Ortak ayarlar; ortama özel değerler application-{dev,test,prod}.yml'de (varsayılan: dev).
 spring:
   profiles:
     default: dev
@@ -11,8 +7,7 @@ spring:
     name: NaviGastro Backend
 
   autoconfigure:
-    # JWT ile kendi kimlik doğrulamamızı yapıyoruz; Spring'in varsayılan
-    # in-memory kullanıcı/şifre autoconfig'i kullanılmıyor.
+    # Kendi JWT doğrulamamız var; Spring'in varsayılan kullanıcı autoconfig'i kapalı.
     exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
 
   jpa:
@@ -31,15 +26,14 @@ spring:
 
 server:
   port: 8080
-  # Menü JSON'u büyük ve çok tekrarlı: sıkıştırma gönderilen veriyi kabaca 5-10 kat küçültür.
+  # Menü JSON'u büyük ve tekrarlı: sıkıştırma ~5-10 kat küçültür.
   compression:
     enabled: true
     mime-types: application/json
     min-response-size: 1024
 
 navigastro:
-  # Müşteri değerlendirmelerinin e-postayla gönderimi (SMTP). Hepsi isteğe bağlıdır: MAIL_HOST yoksa geliştirmede
-  # e-posta gönderilmez (içeriği log'a yazılır), canlıda gönderim hata verir.
+  # SMTP (isteğe bağlı): MAIL_HOST yoksa dev'de log'a yazılır, prod'da gönderim hata verir.
   mail:
     host: ${MAIL_HOST:}
     port: ${MAIL_PORT:587}
@@ -48,7 +42,7 @@ navigastro:
     from: ${MAIL_FROM:}
   jwt:
     expiration-minutes: ${JWT_EXPIRATION_MINUTES:720}
-  # Hem backend'in uyguladığı hem frontend'in GET /api/config ile öğrendiği sınırlar (tek kaynak).
+  # Backend'in uyguladığı ve GET /api/config ile frontend'in öğrendiği sınırlar.
   limits:
     max-image-bytes: 5242880
     password-min-length: 8

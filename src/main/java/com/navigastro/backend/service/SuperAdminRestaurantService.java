@@ -27,7 +27,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Süper admin panelinde restoran listeleme, oluşturma, düzenleme, pasife alma, silme ve yönetici atama. */
 @Service
 @RequiredArgsConstructor
 public class SuperAdminRestaurantService {
@@ -90,7 +89,6 @@ public class SuperAdminRestaurantService {
         return respond(restaurant);
     }
 
-    /** Pasif restoranın müşteri menüsü kapanır; veriler ve yönetim paneli durur. */
     @Transactional
     public SuperAdminRestaurantResponse setActive(UUID id, boolean active) {
         Restaurant restaurant = find(id);
@@ -99,7 +97,6 @@ public class SuperAdminRestaurantService {
         return respond(restaurant);
     }
 
-    /** Restoranın yöneticilerini verilen kullanıcı listesiyle birebir eşitler. */
     @Transactional
     public SuperAdminRestaurantResponse setAdmins(UUID id, List<UUID> userIds) {
         Restaurant restaurant = find(id);
@@ -118,18 +115,14 @@ public class SuperAdminRestaurantService {
         return respond(restaurant);
     }
 
-    /**
-     * Restoranı ve tüm verisini (ürün, kategori, etiket, alerjen, ayarlar, yönetici üyelikleri,
-     * yüklenmiş dosyalar) kalıcı olarak siler. Yanlışlıkla silmeye karşı slug'ın aynen
-     * yazılması zorunludur.
-     */
+    /** Restoranı ve tüm verisini kalıcı siler; slug'ın aynen yazılması zorunlu. */
     @Transactional
     public void delete(UUID id, String confirmSlug) {
         Restaurant restaurant = find(id);
         if (!restaurant.getSlug().equals(confirmSlug)) {
             throw new BadRequestException(ErrorCode.DELETE_CONFIRM_MISMATCH, "Silmeyi onaylamak için restoran adresini (slug) aynen girin");
         }
-        // Ürünler önce: kategori/etiket/alerjen silinmeden bağlantı tabloları temizlensin.
+        // Önce ürünler: bağlantı tabloları temizlensin.
         for (String table : List.of("products", "categories", "tags", "allergens", "staff_members", "settings", "restaurant_admins")) {
             entityManager
                     .createNativeQuery("delete from " + table + " where restaurant_id = :id")
@@ -149,12 +142,10 @@ public class SuperAdminRestaurantService {
         return restaurantRepository.countByActiveTrue();
     }
 
-    /** Hiç yöneticisi olmayan restoranlar. */
     public long countWithoutAdmin() {
         return restaurantRepository.count() - restaurantAdminRepository.countAdminsPerRestaurant().size();
     }
 
-    /** Ayarları hiç kaydedilmemiş restoranlar (menü bağlantısı henüz token'sız). */
     public long countWithoutSettings() {
         return restaurantRepository.count() - settingsRepository.count();
     }
@@ -205,10 +196,7 @@ public class SuperAdminRestaurantService {
         return s;
     }
 
-    /**
-     * Restoran adından boş ve geçerli bir adres önerir: "Lezzet Sofrası" -> "lezzet-sofrasi"; kullanımdaysa ya da
-     * ayrılmış bir adsa "lezzet-sofrasi-2", "-3"... denenir. Ad adrese çevrilemezse rastgele bir adres döner.
-     */
+    /** Addan boş bir adres önerir; doluysa -2, -3... dener. */
     @Transactional(readOnly = true)
     public String suggestSlug(String name) {
         String base = SlugRules.slugify(name);

@@ -24,8 +24,6 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class SettingsService {
 
-    /** QR kodu ayda en fazla bu kadar (1) kez yenilenebilir. */
-
     private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}$");
 
     private final SettingsRepository settingsRepository;
@@ -39,7 +37,6 @@ public class SettingsService {
         return settings != null ? SettingsAdminResponse.from(settings) : null;
     }
 
-    /** Ayarlar satırı yoksa create, varsa update — ilk "Kaydet"te otomatik oluşur. */
     @Transactional
     public SettingsAdminResponse upsert(UUID userId, String slug, SettingsUpdateRequest request) {
         Restaurant restaurant = restaurantService.requireAdminAccess(userId, slug);
@@ -52,11 +49,7 @@ public class SettingsService {
         return SettingsAdminResponse.from(settingsRepository.save(settings));
     }
 
-    /**
-     * QR yenileme, hesabı ele geçiren birinin restoranın QR kodunu iptal edip müşterilerin eski
-     * kodu tarayamaz hale getirmesini önlemek için kullanıcının şifresini ister; ayrıca kötüye
-     * kullanımı (ör. yanlışlıkla tekrar tekrar yenileme) sınırlamak için ayda 1 hakla kısıtlanır.
-     */
+    /** Şifre ister (hesap ele geçirilirse QR iptali önlensin) ve ayda 1 hakla sınırlanır. */
     @Transactional
     public SettingsAdminResponse regenerateQrToken(UUID userId, String slug, String password) {
         Restaurant restaurant = restaurantService.requireAdminAccess(userId, slug);
@@ -88,18 +81,8 @@ public class SettingsService {
         return SettingsAdminResponse.from(settingsRepository.save(settings));
     }
 
-    /**
-     * DB'de NOT NULL olan zorunlu alanlar (isim, para birimi, tema vb.) eskisi gibi sadece
-     * dolu geldiğinde yazılır — istek eksik/bozuksa mevcut değeri korumak, kaydı NOT NULL
-     * ihlaliyle patlatmaktan daha güvenli.
-     *
-     * NULL OLABİLEN (opsiyonel) alanlar ise koşulsuz yazılır — bunlar formda temizlenip
-     * null gönderildiğinde eskiden "dokunma" sanılıp eski DB değeri korunuyordu (ör. Google
-     * değerlendirme linki silinip kaydedilince geri geliyordu). Ayarlar formu zaten her
-     * zaman TÜM alanları gönderdiği için (bkz. frontend toUpdateBody) bu koşulsuz atama
-     * güvenlidir.
-     */
-    /** E-posta ile değerlendirme açılacaksa geçerli bir alıcı adresi şart: aksi halde değerlendirmeler kaybolurdu. */
+    /** Zorunlu (NOT NULL) alanlar yalnızca doluysa yazılır; opsiyonel alanlar koşulsuz (null = temizle). Form her zaman tüm alanları gönderir. */
+    /** E-posta ile değerlendirme açılacaksa geçerli alıcı adresi şart. */
     private void applyFeedback(Settings settings, SettingsUpdateRequest r) {
         String email = r.feedbackEmail() == null || r.feedbackEmail().isBlank() ? null : r.feedbackEmail().trim();
         boolean enabled = Boolean.TRUE.equals(r.feedbackByEmail());
@@ -111,7 +94,6 @@ public class SettingsService {
         }
         settings.setFeedbackByEmail(enabled);
         settings.setFeedbackEmail(email);
-        // null = varsayılan sebepler; liste = yöneticinin düzenlediği sebepler
         settings.setFeedbackReasons(FeedbackReasons.toStored(r.feedbackReasons()));
     }
 

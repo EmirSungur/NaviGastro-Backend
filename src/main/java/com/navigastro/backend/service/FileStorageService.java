@@ -16,7 +16,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-/** Dosyalar restaurants/{restaurantId}/{context}/{uuid}.jpg altında saklanır; path prefix doğrulaması admini kendi klasörüne sınırlar. */
+/** restaurants/{id}/{context}/{uuid}.jpg; yol öneki doğrulaması admini kendi klasörüne sınırlar. */
 @Service
 public class FileStorageService {
 
@@ -62,7 +62,6 @@ public class FileStorageService {
         return relativePath;
     }
 
-    /** Bir restoranın adminin sadece kendi restoranına ait dosyaları silebilmesini garanti eder. */
     public void delete(UUID restaurantId, String relativePath) {
         if (relativePath == null || relativePath.isBlank()) {
             return;
@@ -78,14 +77,11 @@ public class FileStorageService {
         try {
             Files.deleteIfExists(target);
         } catch (IOException ignored) {
-            // Dosya zaten yoksa ya da kilitliyse sessizce geç — kritik değil.
+            // yoksay
         }
     }
 
-    /**
-     * Yüklenmiş bir dosyayı okumak için açar (önce disk, yoksa pakete gömülü demo görselleri). Bulunamazsa ya da
-     * yol dışarı çıkıyorsa null döner; çağıran akışı kapatmalıdır.
-     */
+    /** Yüklenmiş dosyayı açar (önce disk, sonra gömülü demo görselleri); yoksa null. Çağıran akışı kapatır. */
     public InputStream open(String relativePath) throws IOException {
         if (relativePath == null || relativePath.isBlank() || relativePath.contains("..")) {
             return null;
@@ -98,7 +94,6 @@ public class FileStorageService {
         return seed.exists() ? seed.getInputStream() : null;
     }
 
-    /** Restoran silinirken ona ait tüm yüklenmiş dosyaları kaldırır. */
     public void deleteRestaurantFiles(UUID restaurantId) {
         Path dir = root.resolve("restaurants").resolve(restaurantId.toString()).normalize();
         if (!dir.startsWith(root) || !Files.exists(dir)) {
@@ -109,11 +104,11 @@ public class FileStorageService {
                 try {
                     Files.deleteIfExists(p);
                 } catch (IOException ignored) {
-                    // Kilitli dosya kritik değil.
+                    // yoksay
                 }
             });
         } catch (IOException ignored) {
-            // Klasör okunamadıysa sessizce geç.
+            // yoksay
         }
     }
 

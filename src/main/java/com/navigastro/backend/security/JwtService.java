@@ -13,7 +13,6 @@ import javax.crypto.SecretKey;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-/** JWT üretimi/doğrulaması — domain mantığı değil, bu yüzden `service` değil `security` paketinde. */
 @Service
 public class JwtService {
 
@@ -44,21 +43,18 @@ public class JwtService {
                 .compact();
     }
 
-    /** Token'ı doğrular ve içindeki kullanıcı kimliği + rolü döner. */
     public AuthenticatedUser parse(String token) {
         Claims claims =
                 Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
 
         UUID userId = UUID.fromString(claims.getSubject());
-        // Rol talebi eklenmeden önce üretilmiş token'lar için güvenli varsayılan:
-        // en dar yetki olan restoran yöneticiliği.
+        // Rol talebi olmayan eski token: en dar yetki (restoran yöneticisi).
         UserRole role = UserRole.RESTAURANT_ADMIN;
         String raw = claims.get(ROLE_CLAIM, String.class);
         if (raw != null) {
             try {
                 role = UserRole.valueOf(raw);
             } catch (IllegalArgumentException ignored) {
-                // Tanınmayan rol adı — varsayılanla devam et.
             }
         }
         return new AuthenticatedUser(userId, role);

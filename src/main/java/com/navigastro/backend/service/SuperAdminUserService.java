@@ -32,12 +32,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Süper admin panelinin iş mantığı: platform sahibinin kullanıcıları yönetmesi.
- *
- * <p>Rol kontrolü (yalnızca SUPER_ADMIN çağırabilir) SecurityConfig'te yapılır; burada
- * kalan iş, kendini kilitlemeye karşı korumak ve veri tutarlılığını sağlamaktır.
- */
+/** Süper admin iş mantığı. Rol kontrolü SecurityConfig'te; burada kendini kilitlemeye karşı koruma ve tutarlılık. */
 @Service
 @RequiredArgsConstructor
 public class SuperAdminUserService {
@@ -51,12 +46,7 @@ public class SuperAdminUserService {
     private final PasswordEncoder passwordEncoder;
     private final AppLimits limits;
 
-    /**
-     * Arama, filtre, sıralama ve sayfalama.
-     *
-     * @param sort createdAt | lastLogin | email
-     * @param status active | inactive | boş (hepsi)
-     */
+    /** sort: createdAt | lastLogin | email; status: active | inactive | boş. */
     @Transactional(readOnly = true)
     public PageResponse<SuperAdminUserResponse> list(
             int page,
@@ -78,13 +68,13 @@ public class SuperAdminUserService {
                     default -> "createdAt";
                 };
         Sort.Order order = descending ? Sort.Order.desc(property) : Sort.Order.asc(property);
-        // Hiç giriş yapmamış hesaplar (null) her iki yönde de sonda kalsın.
+        // Hiç giriş yapmayanlar (null) her iki yönde de sonda.
         Sort sorting = Sort.by(order.nullsLast(), Sort.Order.asc("email"));
 
         boolean hasQuery = query != null && !query.isBlank();
         String like = hasQuery ? "%" + escapeLike(query.trim().toLowerCase(Locale.ROOT)) + "%" : "%";
 
-        // "defaultPassword" bayrağı: bcrypt veritabanında karşılaştırılamadığından kimlikler burada bulunur.
+        // bcrypt veritabanında karşılaştırılamaz: varsayılan şifreli hesap kimlikleri burada bulunur.
         boolean hasIds = "defaultPassword".equals(flag);
         List<UUID> ids = hasIds ? defaultPasswordAccountIds() : List.of(new UUID(0, 0));
         if (hasIds && ids.isEmpty()) {
@@ -113,7 +103,6 @@ public class SuperAdminUserService {
         return new PageResponse<>(items, result.getTotalElements(), safePage, safeSize);
     }
 
-    /** Yönetici atama ekranı için tüm kullanıcıların kısa listesi. */
     @Transactional(readOnly = true)
     public List<UserRef> options() {
         return userRepository.findAllByOrderByCreatedAtAsc().stream()
@@ -164,8 +153,7 @@ public class SuperAdminUserService {
             throw new BadRequestException(ErrorCode.USERNAME_TAKEN, "Bu kullanıcı adı zaten kullanılıyor: " + username, Map.of("username", username));
         }
 
-        // Kendini kilitleme koruması: son süper admin yetkisini kaybederse panele
-        // bir daha kimse giremez ve rolü ancak veritabanından elle geri verilebilir.
+        // Son süper admin yetkisini kaybederse panele kimse giremez.
         if (user.getRole() == UserRole.SUPER_ADMIN && request.role() != UserRole.SUPER_ADMIN) {
             if (Objects.equals(actingUserId, targetUserId)) {
                 throw new BadRequestException(ErrorCode.CANNOT_REMOVE_OWN_SUPER_ADMIN, "Kendi süper admin yetkinizi kaldıramazsınız");
@@ -186,7 +174,7 @@ public class SuperAdminUserService {
         return toResponse(user, restaurants);
     }
 
-    /** Hesabı silmeden girişini kapatır/açar. Mevcut oturumlar da bir sonraki istekte düşer. */
+    /** Hesabı silmeden girişi kapatır/açar; mevcut oturumlar sonraki istekte düşer. */
     @Transactional
     public SuperAdminUserResponse setActive(UUID actingUserId, UUID targetUserId, boolean active) {
         User user = find(targetUserId);
@@ -218,7 +206,6 @@ public class SuperAdminUserService {
         userRepository.delete(user);
     }
 
-    /** Hâlâ varsayılan şifreyi kullanan, migration ile gelen hesapların sayısı (özet kartı için). */
     @Transactional(readOnly = true)
     public long countDefaultPasswordAccounts() {
         return defaultPasswordAccountIds().size();
@@ -233,7 +220,6 @@ public class SuperAdminUserService {
                 .toList();
     }
 
-    /** Kullanıcıyı verilen restoranın yöneticilerine ekler (mevcut yetkilerini korur; zaten üyeyse bir şey yapmaz). */
     @Transactional
     public void addRestaurant(UUID userId, UUID restaurantId) {
         find(userId);
@@ -253,7 +239,7 @@ public class SuperAdminUserService {
         return userRepository.findById(id).orElseThrow(() -> new NotFoundException(ErrorCode.USER_NOT_FOUND, "Kullanıcı bulunamadı: " + id));
     }
 
-    /** Kullanıcı başına ayrı sorgu atmamak için üyelikleri ve restoranları toplu çeker. */
+    /** Üyelikleri ve restoranları toplu çeker (kullanıcı başına sorgu yok). */
     private Map<UUID, List<RestaurantSummary>> membershipsFor(List<User> users) {
         if (users.isEmpty()) {
             return Map.of();
@@ -276,7 +262,6 @@ public class SuperAdminUserService {
         return byUser;
     }
 
-    /** Kullanıcının restoran yetkilerini istenen listeyle birebir eşitler. */
     private List<RestaurantSummary> replaceMemberships(UUID userId, List<UUID> restaurantIds) {
         restaurantAdminRepository.deleteByUserId(userId);
         if (restaurantIds == null || restaurantIds.isEmpty()) {
@@ -323,7 +308,7 @@ public class SuperAdminUserService {
         return email.trim().toLowerCase();
     }
 
-    /** Boş bırakılan kullanıcı adı null olarak saklanır — "" değerleri unique kısıtını çakıştırır. */
+    /** Boş kullanıcı adı null saklanır ("" unique kısıtını çakıştırır). */
     private String normalizeUsername(String username) {
         if (username == null || username.isBlank()) {
             return null;

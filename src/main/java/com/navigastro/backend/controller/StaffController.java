@@ -19,7 +19,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Müşteri değerlendirme formunda gösterilen personel listesi. */
 @RestController
 @RequestMapping("/api/admin/{slug}/staff")
 @RequiredArgsConstructor

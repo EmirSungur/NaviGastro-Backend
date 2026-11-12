@@ -13,11 +13,7 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-/**
- * Toplu kullanıcı işlemleri. Bu sınıf bilerek işlem (transaction) başlatmaz: her kullanıcı için
- * {@link SuperAdminUserService} kendi işlemini açar, böylece biri reddedilince (ör. son süper admin)
- * diğerlerinin başarısı geri alınmaz. Kuralların kendisi (kendini devre dışı bırakma yok vb.) tek tek uygulanır.
- */
+/** İşlem başlatmaz: her kullanıcı kendi işleminde, biri reddedilince diğerleri geri alınmaz. */
 @Service
 @RequiredArgsConstructor
 public class SuperAdminBulkService {
