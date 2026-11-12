@@ -1,6 +1,5 @@
 package com.navigastro.backend;
 
-import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -63,14 +62,14 @@ class SuperAdminPanelTests {
     }
 
     @Test
-    void createRestaurantWithoutSlugGetsRandomSlug() throws Exception {
+    void createRestaurantWithoutSlugGetsReadableSlug() throws Exception {
         mvc.perform(post("/api/superadmin/restaurants")
                         .header("Authorization", auth)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(restaurantJson("Yeni Restoran", null)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Yeni Restoran"))
-                .andExpect(jsonPath("$.slug").value(org.hamcrest.Matchers.matchesPattern("[a-z0-9]{4}-[a-z0-9]{4}")));
+                .andExpect(jsonPath("$.slug").value("yeni-restoran"));
     }
 
     @Test

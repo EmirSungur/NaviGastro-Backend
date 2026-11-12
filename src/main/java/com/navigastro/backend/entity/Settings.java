@@ -130,7 +130,7 @@ public class Settings {
     @PrePersist
     void prePersist() {
         if (qrToken == null) {
-            qrToken = UUID.randomUUID().toString();
+            qrToken = com.navigastro.backend.service.QrPolicy.newToken();
         }
         updatedAt = Instant.now();
     }

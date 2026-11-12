@@ -25,9 +25,11 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     boolean existsByIdAndActiveTrue(UUID id);
 
-    long countByRole(UserRole role);
 
     long countByActiveTrue();
+
+    /** Aktif olup hiç giriş yapmamış hesaplar (süper admin panelindeki "dikkat" sayacı). */
+    long countByActiveTrueAndLastLoginAtIsNull();
 
     long countByRoleAndActiveTrue(UserRole role);
 
@@ -35,12 +37,17 @@ public interface UserRepository extends JpaRepository<User, UUID> {
      * Süper admin kullanıcı listesi: arama, filtre ve sayfalama veritabanında yapılır.
      * Parametreler hiçbir zaman null geçilmez (has* bayrakları kullanılır) — Postgres'te
      * "param is null" kalıbı tip belirsizliği hatası verir.
+     *
+     * <p>hasIds/ids: yalnızca verilen kimlikler (ör. varsayılan şifreli hesaplar; bcrypt veritabanında
+     * karşılaştırılamadığı için kimlikler serviste bulunur). neverLoggedIn: aktif ve hiç giriş yapmamış.
      */
     @Query(
             """
             select u from User u
             where (:hasRole = false or u.role = :role)
               and (:hasActive = false or u.active = :active)
+              and (:hasIds = false or u.id in :ids)
+              and (:neverLoggedIn = false or (u.lastLoginAt is null and u.active = true))
               and (:hasQuery = false
                    or lower(u.email) like :q
                    or lower(coalesce(u.username, '')) like :q
@@ -55,6 +62,9 @@ public interface UserRepository extends JpaRepository<User, UUID> {
             @Param("role") UserRole role,
             @Param("hasActive") boolean hasActive,
             @Param("active") boolean active,
+            @Param("hasIds") boolean hasIds,
+            @Param("ids") List<UUID> ids,
+            @Param("neverLoggedIn") boolean neverLoggedIn,
             @Param("hasQuery") boolean hasQuery,
             @Param("q") String q,
             @Param("hasRestaurant") boolean hasRestaurant,

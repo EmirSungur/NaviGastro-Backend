@@ -4,7 +4,6 @@ import com.navigastro.backend.exception.UnauthorizedException;
 import java.util.Map;
 import com.navigastro.backend.exception.ErrorCode;
 import com.navigastro.backend.dto.SettingsAdminResponse;
-import com.navigastro.backend.dto.SettingsPublicResponse;
 import com.navigastro.backend.dto.SettingsUpdateRequest;
 import com.navigastro.backend.entity.Restaurant;
 import com.navigastro.backend.entity.Settings;
@@ -30,10 +29,6 @@ public class SettingsService {
     private final RestaurantService restaurantService;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-
-    public SettingsPublicResponse getPublic(UUID restaurantId) {
-        return settingsRepository.findByRestaurantId(restaurantId).map(SettingsPublicResponse::from).orElse(null);
-    }
 
     public SettingsAdminResponse getForAdmin(UUID userId, String slug) {
         Restaurant restaurant = restaurantService.requireAdminAccess(userId, slug);
@@ -85,7 +80,7 @@ public class SettingsService {
             }
         }
 
-        settings.setQrToken(UUID.randomUUID().toString());
+        settings.setQrToken(QrPolicy.newToken());
         settings.setQrRegeneratedAt(Instant.now());
         return SettingsAdminResponse.from(settingsRepository.save(settings));
     }
