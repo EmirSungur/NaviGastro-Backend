@@ -48,6 +48,12 @@ GitHub secret'larında tutulmaz; GitHub'a yalnızca sunucuya bağlanma bilgisi v
 
 Güçlü değer üretmek için: `openssl rand -base64 48` (JWT sırrı ve veritabanı şifresi için).
 
+**E-postayla müşteri değerlendirmesi (isteğe bağlı):** Yönetici ayarlardan "Değerlendirmeleri e-postayla al"ı açarsa değerlendirmeler
+yöneticinin e-postasına gönderilir (veritabanında saklanmaz). Bunun için `.env.prod` içine bir SMTP hesabı girilmelidir:
+`MAIL_HOST`, `MAIL_PORT` (587 ya da 465), `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM`. Gmail için "uygulama şifresi" kullanın
+(`smtp.gmail.com`, 587). Bunlar boşsa özellik açıkken müşteri "gönderilemedi" uyarısı alır ve değerlendirme kaybolur; o yüzden
+sunucuyu kurarken bu satırları doldurun ve bir deneme değerlendirmesi gönderin.
+
 ## 3. HTTPS
 
 ```bash

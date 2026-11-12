@@ -5,6 +5,7 @@ import com.navigastro.backend.dto.CategoryResponse;
 import com.navigastro.backend.dto.ProductResponse;
 import com.navigastro.backend.dto.PublicMenuResponse;
 import com.navigastro.backend.dto.SettingsPublicResponse;
+import com.navigastro.backend.dto.StaffResponse;
 import com.navigastro.backend.dto.TagResponse;
 import com.navigastro.backend.entity.Restaurant;
 import com.navigastro.backend.entity.Settings;
@@ -13,6 +14,7 @@ import com.navigastro.backend.repository.CategoryRepository;
 import com.navigastro.backend.repository.ProductRepository;
 import com.navigastro.backend.repository.RestaurantRepository;
 import com.navigastro.backend.repository.SettingsRepository;
+import com.navigastro.backend.repository.StaffMemberRepository;
 import com.navigastro.backend.repository.TagRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -29,6 +31,7 @@ public class MenuService {
     private final ProductRepository productRepository;
     private final AllergenRepository allergenRepository;
     private final TagRepository tagRepository;
+    private final StaffMemberRepository staffRepository;
 
     @Transactional(readOnly = true)
     public PublicMenuResponse getPublicMenu(String slug, String token) {
@@ -68,6 +71,13 @@ public class MenuService {
                 .map(TagResponse::from)
                 .toList();
 
-        return new PublicMenuResponse(true, null, settingsResponse, categories, products, allergens, tags);
+        // Personel yalnızca e-posta ile değerlendirme açıkken menüye girer; kapalıyken boş liste döner.
+        var staff = settings != null && Boolean.TRUE.equals(settings.getFeedbackByEmail())
+                ? staffRepository.findByRestaurantIdOrderBySortOrderAsc(restaurant.getId()).stream()
+                        .map(StaffResponse::from)
+                        .toList()
+                : java.util.List.<StaffResponse>of();
+
+        return new PublicMenuResponse(true, null, settingsResponse, categories, products, allergens, tags, staff);
     }
 }

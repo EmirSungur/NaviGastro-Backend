@@ -11,9 +11,10 @@ public record PublicMenuResponse(
         @Nullable List<CategoryResponse> categories,
         @Nullable List<ProductResponse> products,
         @Nullable List<AllergenResponse> allergens,
-        @Nullable List<TagResponse> tags) {
+        @Nullable List<TagResponse> tags,
+        @Nullable List<StaffResponse> staff) {
 
     public static PublicMenuResponse failure(String reason) {
-        return new PublicMenuResponse(false, reason, null, null, null, null, null);
+        return new PublicMenuResponse(false, reason, null, null, null, null, null, null);
     }
 }

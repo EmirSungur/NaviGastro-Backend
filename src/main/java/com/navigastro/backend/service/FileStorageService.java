@@ -20,7 +20,7 @@ import org.springframework.web.multipart.MultipartFile;
 @Service
 public class FileStorageService {
 
-    private static final Set<String> ALLOWED_CONTEXTS = Set.of("products", "categories", "logo", "cover", "bg");
+    private static final Set<String> ALLOWED_CONTEXTS = Set.of("products", "categories", "logo", "cover", "bg", "staff");
     private static final String URL_MARKER = "/uploads/";
 
     private final Path root;
