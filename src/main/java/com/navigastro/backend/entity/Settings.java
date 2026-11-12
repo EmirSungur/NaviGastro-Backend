@@ -11,6 +11,7 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -92,6 +93,18 @@ public class Settings {
 
     @Column(name = "google_review_url")
     private String googleReviewUrl;
+
+    /** true: "Bizi Değerlendirin" müşteri formunu açar ve sonucu feedbackEmail adresine gönderir; false: Google bağlantısı. */
+    @Column(name = "feedback_by_email", nullable = false)
+    private Boolean feedbackByEmail = false;
+
+    @Column(name = "feedback_email")
+    private String feedbackEmail;
+
+    /** Düşük puandaki hazır sebepler; null = varsayılanlar (bkz. FeedbackReasons). Öğe: {id, tr, en, ru, de}. */
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "feedback_reasons")
+    private List<Map<String, String>> feedbackReasons;
 
     @Column(name = "instagram_url")
     private String instagramUrl;

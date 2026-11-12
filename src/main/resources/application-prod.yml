@@ -5,6 +5,11 @@
 # Zorunlu: DB_URL, DB_USERNAME, DB_PASSWORD, JWT_SECRET (en az 32 karakter),
 #          CORS_ALLOWED_ORIGINS, IMAGE_BASE_URL
 # İlk kurulumda ayrıca: BOOTSTRAP_ADMIN_EMAIL, BOOTSTRAP_ADMIN_PASSWORD
+# Ters vekil (Caddy) arkasında gerçek müşteri IP'sini X-Forwarded-For'dan oku; değerlendirme hız sınırı IP başınadır.
+# Yalnızca güvenilen (özel ağ/loopback) vekillerin başlığı dikkate alınır.
+server:
+  forward-headers-strategy: native
+
 spring:
   datasource:
     url: ${DB_URL}

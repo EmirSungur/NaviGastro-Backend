@@ -14,6 +14,7 @@ import com.navigastro.backend.repository.UserRepository;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -24,6 +25,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class SettingsService {
 
     /** QR kodu ayda en fazla bu kadar (1) kez yenilenebilir. */
+
+    private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}$");
 
     private final SettingsRepository settingsRepository;
     private final RestaurantService restaurantService;
@@ -96,6 +99,22 @@ public class SettingsService {
      * zaman TÜM alanları gönderdiği için (bkz. frontend toUpdateBody) bu koşulsuz atama
      * güvenlidir.
      */
+    /** E-posta ile değerlendirme açılacaksa geçerli bir alıcı adresi şart: aksi halde değerlendirmeler kaybolurdu. */
+    private void applyFeedback(Settings settings, SettingsUpdateRequest r) {
+        String email = r.feedbackEmail() == null || r.feedbackEmail().isBlank() ? null : r.feedbackEmail().trim();
+        boolean enabled = Boolean.TRUE.equals(r.feedbackByEmail());
+        if (email != null && !EMAIL.matcher(email).matches()) {
+            throw new BadRequestException(ErrorCode.FEEDBACK_EMAIL_INVALID, "Geçerli bir e-posta adresi girin");
+        }
+        if (enabled && email == null) {
+            throw new BadRequestException(ErrorCode.FEEDBACK_EMAIL_REQUIRED, "E-posta ile değerlendirme için alıcı e-posta adresi gerekli");
+        }
+        settings.setFeedbackByEmail(enabled);
+        settings.setFeedbackEmail(email);
+        // null = varsayılan sebepler; liste = yöneticinin düzenlediği sebepler
+        settings.setFeedbackReasons(FeedbackReasons.toStored(r.feedbackReasons()));
+    }
+
     private void apply(Settings settings, SettingsUpdateRequest r) {
         if (r.name() != null) settings.setName(r.name());
         if (r.showLogoInMenu() != null) settings.setShowLogoInMenu(r.showLogoInMenu());
@@ -118,6 +137,7 @@ public class SettingsService {
         settings.setMenuBgColor(r.menuBgColor());
         settings.setMenuBgImageUrl(r.menuBgImageUrl());
         settings.setGoogleReviewUrl(r.googleReviewUrl());
+        applyFeedback(settings, r);
         settings.setInstagramUrl(r.instagramUrl());
         settings.setTiktokUrl(r.tiktokUrl());
         settings.setXUrl(r.xUrl());

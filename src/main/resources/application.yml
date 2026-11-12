@@ -38,6 +38,14 @@ server:
     min-response-size: 1024
 
 navigastro:
+  # Müşteri değerlendirmelerinin e-postayla gönderimi (SMTP). Hepsi isteğe bağlıdır: MAIL_HOST yoksa geliştirmede
+  # e-posta gönderilmez (içeriği log'a yazılır), canlıda gönderim hata verir.
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    from: ${MAIL_FROM:}
   jwt:
     expiration-minutes: ${JWT_EXPIRATION_MINUTES:720}
   # Hem backend'in uyguladığı hem frontend'in GET /api/config ile öğrendiği sınırlar (tek kaynak).

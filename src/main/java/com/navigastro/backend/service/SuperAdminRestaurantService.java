@@ -130,7 +130,7 @@ public class SuperAdminRestaurantService {
             throw new BadRequestException(ErrorCode.DELETE_CONFIRM_MISMATCH, "Silmeyi onaylamak için restoran adresini (slug) aynen girin");
         }
         // Ürünler önce: kategori/etiket/alerjen silinmeden bağlantı tabloları temizlensin.
-        for (String table : List.of("products", "categories", "tags", "allergens", "settings", "restaurant_admins")) {
+        for (String table : List.of("products", "categories", "tags", "allergens", "staff_members", "settings", "restaurant_admins")) {
             entityManager
                     .createNativeQuery("delete from " + table + " where restaurant_id = :id")
                     .setParameter("id", id)

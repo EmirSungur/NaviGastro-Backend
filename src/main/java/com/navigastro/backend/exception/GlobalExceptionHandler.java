@@ -3,6 +3,7 @@ package com.navigastro.backend.exception;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -33,6 +34,12 @@ public class GlobalExceptionHandler {
         Map<String, Object> params = first.<Map<String, Object>>map(fe -> Map.of("field", fe.getField()))
                 .orElse(Map.of());
         return build(HttpStatus.BAD_REQUEST, message, ErrorCode.VALIDATION_FAILED, params);
+    }
+
+    /** Gövdesi okunamayan istek (bozuk JSON, geçersiz karakter kodlaması): istemci hatasıdır, 500 değil 400 dönmeli. */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleUnreadableBody(HttpMessageNotReadableException ex) {
+        return build(HttpStatus.BAD_REQUEST, "İstek gövdesi okunamadı", ErrorCode.VALIDATION_FAILED, Map.of());
     }
 
     /** Silinmiş bir görsel gibi var olmayan statik kaynak istenirse — genel handler'a düşüp 500 dönmesin diye ayrı. */
