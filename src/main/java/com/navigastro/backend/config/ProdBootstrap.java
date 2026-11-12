@@ -12,16 +12,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Yalnızca "prod" profilinde, her açılışta:
- *
- * <ol>
- *   <li>İlk kurulumda BOOTSTRAP_ADMIN_EMAIL/BOOTSTRAP_ADMIN_PASSWORD verildiyse ve aktif süper admin
- *       yoksa gerçek bir süper admin hesabı oluşturur.
- *   <li>Migration ile gelen, şifresi herkesin bildiği hesapları (testadmin, superadmin) devre dışı bırakır.
- *   <li>Bunun sonucunda hiç aktif süper admin kalmayacaksa uygulamayı başlatmaz (panelden kilitlenmeyi önler).
- * </ol>
- */
+/** Yalnızca prod: ilk süper admini oluşturur, şifresi bilinen seed hesapları kapatır, aktif süper admin kalmayacaksa açılışı durdurur. */
 @Component
 @Profile("prod")
 @Slf4j
@@ -67,7 +58,7 @@ public class ProdBootstrap implements ApplicationRunner {
                     "BOOTSTRAP_ADMIN_EMAIL verilmeli ve BOOTSTRAP_ADMIN_PASSWORD en az " + minPassword + " karakter olmalı");
         }
         if (SeedAccounts.DEFAULT_PASSWORDS.containsKey(bootstrapEmail) || userRepository.existsByEmail(bootstrapEmail)) {
-            // Zaten var: tekrar açılışlarda dokunma (şifre ilk kurulumdan sonra panelden değiştirilebilir).
+            // Zaten varsa dokunma.
             return;
         }
         User admin = new User();

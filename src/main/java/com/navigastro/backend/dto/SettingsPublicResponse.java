@@ -4,7 +4,7 @@ import org.jspecify.annotations.Nullable;
 import com.navigastro.backend.entity.Settings;
 import java.util.List;
 
-/** Müşteri menüsünde kullanılır — qrToken asla dahil edilmez. */
+/** Müşteri menüsü için; qrToken dahil değil. */
 public record SettingsPublicResponse(
         String name,
         @Nullable String logoUrl,

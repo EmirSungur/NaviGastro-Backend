@@ -21,16 +21,12 @@ public class RestaurantController {
 
     private final RestaurantService restaurantService;
 
-    /** Giriş yapan kullanıcının admini olduğu restoranlar — birden fazlaysa frontend seçim ekranı gösterir. */
     @GetMapping("/me")
     public List<RestaurantSummary> listMine(Authentication authentication) {
         return restaurantService.listForUser(CurrentUser.id(authentication));
     }
 
-    /**
-     * Panel bir restoranı açarken erişimi buradan doğrular. Yetki yoksa 403 döner;
-     * süper admin başkasının restoranını açıyorsa superAdminView=true gelir.
-     */
+    /** Erişimi doğrular (yetki yoksa 403); süper admin başkasının restoranını açıyorsa superAdminView=true. */
     @GetMapping("/{slug}/access")
     public RestaurantAccessResponse access(Authentication authentication, @PathVariable String slug) {
         UUID userId = CurrentUser.id(authentication);

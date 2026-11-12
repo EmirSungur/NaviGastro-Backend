@@ -17,16 +17,7 @@ import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/**
- * API sözleşmesini (OpenAPI) frontend tip üretimi için doğru hâle getirir:
- *
- * <ul>
- *   <li>Yanıt kayıtlarında (record) her alan zorunludur; yalnızca {@code @Nullable} olanlar {@code null} olabilir.
- *       Böylece üretilen TypeScript tipleri gerçeği söyler (alan "belki yok" değil, "belki null").
- *   <li>Hata yanıtı ve hata kodları ({@link ErrorCode}) sözleşmeye eklenir; frontend her kodun çevirisi olduğunu
- *       derleme/test zamanında doğrulayabilir.
- * </ul>
- */
+/** OpenAPI sözleşmesini tip üretimi için düzeltir: kayıt alanları zorunlu, yalnızca @Nullable olanlar null olabilir; hata kodları eklenir. */
 @Configuration
 public class OpenApiConfig {
 
@@ -48,8 +39,7 @@ public class OpenApiConfig {
             return;
         }
         if (name.endsWith("Request")) {
-            // İstek gövdesi: Bean Validation'ın zorunlu işaretlediği alanlar dışındakiler hem isteğe bağlı hem null
-            // olabilir (backend'de null "değiştirme/temizle" anlamına gelir).
+            // İstek gövdesi: zorunlu olmayan alanlar isteğe bağlı ve null olabilir (null = değiştirme/temizle).
             Set<String> mandatory = schema.getRequired() == null ? Set.of() : Set.copyOf(schema.getRequired());
             for (Map.Entry<String, Schema> prop : ((Map<String, Schema>) schema.getProperties()).entrySet()) {
                 if (!mandatory.contains(prop.getKey())) {
@@ -74,7 +64,6 @@ public class OpenApiConfig {
         schema.setRequired(required);
     }
 
-    /** Kaydın {@code @Nullable} işaretli bileşen adları. Jenerik kayıtlar (PageResponse...) için boş döner. */
     private Set<String> nullableComponents(String schemaName) {
         Set<String> result = new LinkedHashSet<>();
         try {
@@ -90,12 +79,11 @@ public class OpenApiConfig {
                 }
             }
         } catch (ClassNotFoundException ignored) {
-            // Sınıfı olmayan (ör. PageResponseXxx gibi jenerik adlı) şemalar: işaretleme yok.
         }
         return result;
     }
 
-    /** OpenAPI 3.1: tipe "null" ekler; $ref ise anyOf ile sarar. */
+    /** OpenAPI 3.1: tipe "null" ekler, $ref'i anyOf ile sarar. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private Schema<?> makeNullable(Schema<?> prop) {
         if (prop.get$ref() != null) {

@@ -7,12 +7,7 @@ import jakarta.validation.constraints.NotNull;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Kullanıcı oluşturma/düzenleme isteği.
- *
- * @param password oluştururken zorunlu; düzenlerken boş bırakılırsa mevcut şifre korunur
- * @param restaurantIds kullanıcının yöneteceği restoranlar; boş liste tüm yetkileri kaldırır
- */
+/** password: oluştururken zorunlu, düzenlerken boşsa korunur. restaurantIds: boş liste tüm yetkileri kaldırır. */
 public record SuperAdminUserRequest(
         @NotBlank @Email String email,
         String username,

@@ -28,19 +28,11 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     long countByActiveTrue();
 
-    /** Aktif olup hiç giriş yapmamış hesaplar (süper admin panelindeki "dikkat" sayacı). */
     long countByActiveTrueAndLastLoginAtIsNull();
 
     long countByRoleAndActiveTrue(UserRole role);
 
-    /**
-     * Süper admin kullanıcı listesi: arama, filtre ve sayfalama veritabanında yapılır.
-     * Parametreler hiçbir zaman null geçilmez (has* bayrakları kullanılır) — Postgres'te
-     * "param is null" kalıbı tip belirsizliği hatası verir.
-     *
-     * <p>hasIds/ids: yalnızca verilen kimlikler (ör. varsayılan şifreli hesaplar; bcrypt veritabanında
-     * karşılaştırılamadığı için kimlikler serviste bulunur). neverLoggedIn: aktif ve hiç giriş yapmamış.
-     */
+    /** Süper admin listesi (arama, filtre, sayfalama veritabanında). Parametreler null geçilmez (has* bayrakları): Postgres'te "param is null" tip hatası verir. */
     @Query(
             """
             select u from User u

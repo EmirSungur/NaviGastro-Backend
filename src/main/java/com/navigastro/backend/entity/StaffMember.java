@@ -13,7 +13,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/** Müşterinin değerlendirme formunda seçebildiği personel (fotoğraf + ad soyad). */
 @Entity
 @Table(name = "staff_members")
 @Getter

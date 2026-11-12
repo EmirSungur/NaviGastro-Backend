@@ -1,6 +1,4 @@
-# DEV ortamı (yerel geliştirme). Canlı için: docker-compose.prod.yml, testler için: docker-compose.test.yml
-# Kullanım (bu klasörden): docker compose up -d --build
-# Backend ve frontend repoları yan yana klonlanmış olmalı (…/NaviGastro-Backend ve …/NaviGastro-Frontend).
+# DEV (yerel): docker compose up -d --build. Backend ve frontend repoları yan yana klonlu olmalı.
 name: navigastro
 
 services:
@@ -10,7 +8,7 @@ services:
       POSTGRES_DB: navigastro
       POSTGRES_PASSWORD: ${DB_PASSWORD:-123}
     ports:
-      # Yerel Postgres 5432'yi kullandığı için 5433; yalnızca bu bilgisayardan erişilir (DBeaver vb.)
+      # Yerel Postgres 5432'yi kullandığı için 5433; yalnızca localhost.
       - "127.0.0.1:${DB_PORT:-5433}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data

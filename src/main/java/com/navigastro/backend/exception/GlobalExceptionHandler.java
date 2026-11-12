@@ -15,13 +15,11 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 @Slf4j
 public class GlobalExceptionHandler {
 
-    /** Kodlu iş hataları: HTTP durumunu istisna belirler, istemci kod + parametreden kendi dilinde metin üretir. */
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ErrorResponse> handleApi(ApiException ex) {
         return build(ex.status(), ex.getMessage(), ex.code(), ex.params());
     }
 
-    /** Spring Security'nin kendi fırlattığı kimlik hataları (bizim kodlu istisnalarımız UnauthorizedException'dır). */
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<ErrorResponse> handleBadCredentials(BadCredentialsException ex) {
         return build(HttpStatus.UNAUTHORIZED, ex.getMessage(), ErrorCode.INVALID_CREDENTIALS, null);
@@ -36,19 +34,19 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, message, ErrorCode.VALIDATION_FAILED, params);
     }
 
-    /** Gövdesi okunamayan istek (bozuk JSON, geçersiz karakter kodlaması): istemci hatasıdır, 500 değil 400 dönmeli. */
+    /** Okunamayan gövde (bozuk JSON): 500 değil 400. */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> handleUnreadableBody(HttpMessageNotReadableException ex) {
         return build(HttpStatus.BAD_REQUEST, "İstek gövdesi okunamadı", ErrorCode.VALIDATION_FAILED, Map.of());
     }
 
-    /** Silinmiş bir görsel gibi var olmayan statik kaynak istenirse — genel handler'a düşüp 500 dönmesin diye ayrı. */
+    /** Var olmayan statik kaynak (ör. silinmiş görsel): 500 yerine 404. */
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ErrorResponse> handleNoResourceFound(NoResourceFoundException ex) {
         return build(HttpStatus.NOT_FOUND, "Kaynak bulunamadı", ErrorCode.RESOURCE_NOT_FOUND, null);
     }
 
-    /** Beklenmeyen hatalar istemciye ayrıntı sızdırmadan 500 döner; sunucu tarafında mutlaka loglanmalı. */
+    /** Beklenmeyen hatada ayrıntı sızdırma, sunucuda logla. */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleUnexpected(Exception ex) {
         log.error("Beklenmeyen hata", ex);

@@ -12,10 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Yeni müşteriyi tek adımda sisteme alır: restoran + yöneticisi + atama. Tek işlemdir (transaction):
- * yönetici oluşturulamazsa (ör. e-posta kullanımda) restoran da oluşturulmaz, yarım kayıt kalmaz.
- */
+/** Restoran + yönetici + atama tek işlemde: biri başarısızsa hiçbiri oluşmaz. */
 @Service
 @RequiredArgsConstructor
 public class SuperAdminOnboardingService {
@@ -33,7 +30,6 @@ public class SuperAdminOnboardingService {
                 request.adminPassword(),
                 UserRole.RESTAURANT_ADMIN,
                 List.of(restaurant.id())));
-        // Yanıtta yönetici sayısı doğru görünsün diye restoran yeniden okunur.
         SuperAdminRestaurantResponse fresh = restaurantService.list().stream()
                 .filter(r -> r.id().equals(restaurant.id()))
                 .findFirst()

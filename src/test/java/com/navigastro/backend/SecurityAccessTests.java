@@ -12,7 +12,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-/** Gerçek Postgres + Flyway seed verisine (testadmin, superadmin, test-restoran, qir7-5imv) karşı çalışır. */
+/** Gerçek Postgres + Flyway seed verisine karşı çalışır. */
 @SpringBootTest
 @AutoConfigureMockMvc
 class SecurityAccessTests {
@@ -115,7 +115,6 @@ class SecurityAccessTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.expiresInSeconds").value(720 * 60));
 
-        // Süper admin her restorana erişir; demo restoranın ayarları seed ile gelir.
         String token = login("superadmin", "superadmin123");
         mvc.perform(get("/api/admin/qir7-5imv/settings").header("Authorization", bearer(token)))
                 .andExpect(status().isOk())

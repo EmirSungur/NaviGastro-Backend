@@ -22,11 +22,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
     private final com.navigastro.backend.repository.UserRepository userRepository;
 
-    /**
-     * Asenkron yanıtlarda (ör. StreamingResponseBody ile menü yedeği indirme) istek sunucu tarafında ikinci kez
-     * (ASYNC dispatch) filtre zincirinden geçer. OncePerRequestFilter bunu varsayılan olarak atlar; o zaman kimlik
-     * yeniden kurulmaz ve yetkilendirme yanıtın sonunda reddederdi. Bu yüzden asenkron aşamada da çalışmalı.
-     */
+    /** Asenkron yanıtlarda (ör. yedek indirme) kimlik yeniden kurulsun: ASYNC dispatch'te de çalışır. */
     @Override
     protected boolean shouldNotFilterAsyncDispatch() {
         return false;
@@ -41,7 +37,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (header != null && header.startsWith("Bearer ")) {
             try {
                 JwtService.AuthenticatedUser user = jwtService.parse(header.substring(7));
-                // Devre dışı bırakılan ya da silinen kullanıcının eski token'ı da geçersiz sayılır.
+                // Devre dışı/silinmiş kullanıcının eski token'ı geçersiz.
                 if (!userRepository.existsByIdAndActiveTrue(user.id())) {
                     SecurityContextHolder.clearContext();
                     filterChain.doFilter(request, response);

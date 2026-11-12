@@ -1,9 +1,5 @@
 package com.navigastro.backend.dto;
 
-/**
- * Süper admin özet kartları. restaurantsWithoutAdmin / restaurantsWithoutSettings / usersNeverLoggedIn
- * "dikkat gerektirenler" şeridini besler.
- */
 public record SuperAdminStatsResponse(
         long restaurants,
         long activeRestaurants,

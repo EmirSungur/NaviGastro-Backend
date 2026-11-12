@@ -94,14 +94,14 @@ public class Settings {
     @Column(name = "google_review_url")
     private String googleReviewUrl;
 
-    /** true: "Bizi Değerlendirin" müşteri formunu açar ve sonucu feedbackEmail adresine gönderir; false: Google bağlantısı. */
+    /** true: Bizi Değerlendirin formu açar, sonuç e-postayla gider; false: Google bağlantısı. */
     @Column(name = "feedback_by_email", nullable = false)
     private Boolean feedbackByEmail = false;
 
     @Column(name = "feedback_email")
     private String feedbackEmail;
 
-    /** Düşük puandaki hazır sebepler; null = varsayılanlar (bkz. FeedbackReasons). Öğe: {id, tr, en, ru, de}. */
+    /** Düşük puan sebepleri; null = varsayılanlar. Öğe: {id, category, tr, en, ru, de}. */
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "feedback_reasons")
     private List<Map<String, String>> feedbackReasons;

@@ -35,12 +35,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
 
-/**
- * Bir restoranın menüsünü (ayarlar, kategoriler, ürünler, alerjenler, etiketler) ve yüklenmiş görsellerini
- * tek bir ZIP dosyası olarak hazırlar. Restoran silinmeden önce kalıcı bir kopya almak içindir.
- *
- * <p>Veri okuma (işlem içinde) ile ZIP yazma (akış) ayrıdır: önce {@link #prepare}, sonra {@link #write}.
- */
+/** Menü ve görselleri tek ZIP olarak hazırlar: önce prepare (veri okuma), sonra write (akış). */
 @Service
 @RequiredArgsConstructor
 public class RestaurantBackupService {
@@ -56,7 +51,6 @@ public class RestaurantBackupService {
     private final FileStorageService fileStorageService;
     private final JsonMapper jsonMapper;
 
-    /** ZIP'e yazılacak hazır içerik: menü JSON'u ve içinde geçen görsellerin yükleme klasörüne göre yolları. */
     public record Prepared(String slug, byte[] menuJson, List<String> imagePaths) {}
 
     @Transactional(readOnly = true)
@@ -84,7 +78,6 @@ public class RestaurantBackupService {
 
         String json = jsonMapper.writerWithDefaultPrettyPrinter().writeValueAsString(menu);
 
-        // JSON'da geçen tüm yükleme adreslerinden görsel yollarını topla (tekrarsız, sıralı).
         Set<String> paths = new LinkedHashSet<>();
         Matcher m = UPLOAD_URL.matcher(json);
         while (m.find()) {
@@ -93,7 +86,6 @@ public class RestaurantBackupService {
         return new Prepared(restaurant.getSlug(), json.getBytes(StandardCharsets.UTF_8), new ArrayList<>(paths));
     }
 
-    /** ZIP'i yazar: menu.json, OKU-BENI.txt, uploads/... görselleri (bulunamayanlar eksik-dosyalar.txt'e yazılır). */
     public void write(Prepared prepared, OutputStream out) throws IOException {
         ZipOutputStream zip = new ZipOutputStream(out, StandardCharsets.UTF_8);
         List<String> missing = new ArrayList<>();

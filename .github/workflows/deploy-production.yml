@@ -1,11 +1,10 @@
 name: Deploy (production)
 
-# Yalnızca elle tetiklenir. `production` ortamında "Required reviewers" tanımlıysa önce onay ister.
-# Sunucu hazırlığı ve gereken secret'lar: deploy/SUNUCU.md
+# Elle tetiklenir; hazırlık ve secret'lar: deploy/SUNUCU.md
 on:
   workflow_dispatch:
 
-# Aynı anda iki deploy çalışmasın.
+# Aynı anda tek deploy.
 concurrency:
   group: deploy-production
   cancel-in-progress: false

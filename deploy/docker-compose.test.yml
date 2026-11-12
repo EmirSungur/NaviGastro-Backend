@@ -1,8 +1,5 @@
-# TEST ortamı: backend testleri için tek kullanımlık veritabanı (geliştirme verisine dokunmaz).
-# Kullanım:
-#   docker compose -f docker-compose.test.yml up -d
-#   cd .. && ./mvnw test        # "test" profili otomatik seçilir, 5434 portuna bağlanır
-#   docker compose -f docker-compose.test.yml down -v
+# TEST: backend testleri için tek kullanımlık veritabanı (port 5434).
+# docker compose -f docker-compose.test.yml up -d --wait
 name: navigastro-test
 
 services:

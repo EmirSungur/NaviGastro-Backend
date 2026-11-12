@@ -3,7 +3,7 @@ package com.navigastro.backend.dto;
 import org.jspecify.annotations.Nullable;
 import java.util.List;
 
-/** Müşteri menüsü cevabı — reason: "not_found" | "invalid_token" | "inactive". */
+/** reason: not_found | invalid_token | inactive. */
 public record PublicMenuResponse(
         boolean ok,
         @Nullable String reason,

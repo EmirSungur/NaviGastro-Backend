@@ -1,10 +1,6 @@
-# PROD ortamı. Hiçbir gizli değerin varsayılanı yok: eksik değişken varsa compose hata verir.
-# Kullanım:
-#   cp .env.prod.example .env.prod   # bu klasörde; değerleri doldurun
-#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
-#
-# Backend ve frontend yalnızca 127.0.0.1'e açılır; internete bir ters vekil (nginx/Caddy, HTTPS) üzerinden verin.
-# Veritabanı dışarıya hiç açılmaz.
+# PROD: gizli değerlerin varsayılanı yok, eksikse compose hata verir.
+# docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+# Servisler yalnızca 127.0.0.1'e açılır; internete ters vekil (HTTPS) üzerinden verin.
 name: navigastro-prod
 
 services:
@@ -39,7 +35,7 @@ services:
       BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
       BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
       UPLOADS_DIR: /app/uploads
-      # Müşteri değerlendirmelerinin e-postayla gönderimi için SMTP (isteğe bağlı ama özellik için gerekli)
+      # E-postayla değerlendirme için SMTP (isteğe bağlı)
       MAIL_HOST: ${MAIL_HOST:-}
       MAIL_PORT: ${MAIL_PORT:-587}
       MAIL_USERNAME: ${MAIL_USERNAME:-}

@@ -3,10 +3,7 @@ package com.navigastro.backend.config;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-/**
- * Hem backend'in uyguladığı hem istemcinin kullanıcıyı önceden uyarmak için bilmesi gereken sınırlar.
- * Tek kaynak application.yml'dir; frontend bunları GET /api/config ile okur, kendi kopyasını tutmaz.
- */
+/** Tek kaynak application.yml; frontend bunları GET /api/config ile okur. */
 @Component
 public class AppLimits {
 

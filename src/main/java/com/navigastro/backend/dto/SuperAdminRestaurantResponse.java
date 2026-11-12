@@ -5,7 +5,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
-/** qrToken ayarlar henüz kaydedilmediyse null; süper admin menü bağlantısını kopyalarken kullanır. */
+/** qrToken: ayarlar kaydedilmediyse null. */
 public record SuperAdminRestaurantResponse(
         UUID id,
         String slug,

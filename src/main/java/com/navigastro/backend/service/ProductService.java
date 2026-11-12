@@ -82,7 +82,6 @@ public class ProductService {
                 .orElseThrow(() -> new NotFoundException(ErrorCode.PRODUCT_NOT_FOUND, "Ürün bulunamadı: " + productId));
     }
 
-    /** Kategori, alerjen ve etiketlerin ürünle aynı restorana ait olduğunu doğrular. */
     private void apply(Product product, UUID restaurantId, ProductRequest r) {
         if (r.categoryId() != null) {
             Category category = categoryRepository

@@ -2,7 +2,7 @@ package com.navigastro.backend.dto;
 
 import java.util.List;
 
-/** qrToken bilerek yok — o ayrı bir "QR yenile" endpoint'iyle değiştirilir. */
+/** qrToken yok: ayrı "QR yenile" ucuyla değişir. */
 public record SettingsUpdateRequest(
         String name,
         String logoUrl,

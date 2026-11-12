@@ -4,18 +4,13 @@ import java.text.Normalizer;
 import java.util.Locale;
 import java.util.Set;
 
-/**
- * Restoran adresi (slug) kuralları. Menü adresi /{slug}/menu olduğundan, uygulamanın kendi yollarıyla çakışan
- * adlar (ör. "admin", "api") slug olarak verilemez.
- */
+/** Slug kuralları; menü adresi /{slug}/menu olduğu için uygulama yollarıyla çakışan adlar (admin, api...) yasak. */
 public final class SlugRules {
 
-    /** Uygulamanın kendi yolları ve statik dosya adları: slug olamaz. */
     public static final Set<String> RESERVED = Set.of(
             "admin", "superadmin", "api", "menu", "uploads", "login", "logout", "static", "assets", "public",
             "favicon", "icon", "apple-icon", "robots", "sitemap", "health", "actuator", "v3");
 
-    /** Önerilen slug'ın en uzun hâli; çakışmada eklenen "-2" gibi son ek bunun üstüne gelir. */
     private static final int MAX_BASE_LENGTH = 40;
 
     private SlugRules() {}
@@ -24,11 +19,7 @@ public final class SlugRules {
         return RESERVED.contains(slug);
     }
 
-    /**
-     * Restoran adından adres üretir: "Lezzet Sofrası" -> "lezzet-sofrasi". Türkçe harfler (ı, ğ, ü, ş, ö, ç) ve
-     * aksanlar ASCII'ye çevrilir, harf/rakam dışındakiler tek tireye dönüşür. Kullanılabilir bir şey çıkmazsa ("")
-     * döner; çağıran rastgele bir adrese düşer.
-     */
+    /** Adı adrese çevirir ("Lezzet Sofrası" -> "lezzet-sofrasi"); Türkçe harfler ASCII'ye. Kullanılabilir sonuç yoksa "" döner. */
     public static String slugify(String name) {
         if (name == null) {
             return "";

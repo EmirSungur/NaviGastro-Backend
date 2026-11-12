@@ -6,10 +6,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Süper admin panelindeki kullanıcı satırı. Şifre hash'i bilerek dışarı verilmez.
- * defaultPassword: hesap hâlâ migration'la gelen, herkesin bildiği şifreyi kullanıyor.
- */
+/** Şifre hash'i dışarı verilmez. defaultPassword: hesap hâlâ seed şifresini kullanıyor. */
 public record SuperAdminUserResponse(
         UUID id,
         String email,

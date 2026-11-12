@@ -25,7 +25,6 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Süper admin: dikkat sayaçları, yeni müşteri akışı, toplu işlem ve menü yedeği. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
@@ -80,8 +79,6 @@ class SuperAdminAdvancedTests {
         return firstId(res);
     }
 
-    // ---- Dikkat sayaçları ve bayrak filtreleri ----
-
     @Test
     void statsHaveAttentionCounters() throws Exception {
         mvc.perform(get("/api/superadmin/stats").header("Authorization", auth))
@@ -108,8 +105,6 @@ class SuperAdminAdvancedTests {
                 .andExpect(jsonPath("$.items[*].id").value(hasItem(id)));
     }
 
-    // ---- Yeni müşteri (onboarding) ----
-
     private static String onboardingJson(String name, String slug, String email) {
         return "{\"restaurantName\":\"%s\",\"slug\":\"%s\",\"adminEmail\":\"%s\",\"adminUsername\":null,\"adminPassword\":\"yonetici123\"}"
                 .formatted(name, slug, email);
@@ -127,8 +122,6 @@ class SuperAdminAdvancedTests {
                 .andExpect(jsonPath("$.admin.email").value("yonetici@yeni.dev"))
                 .andExpect(jsonPath("$.admin.restaurants[0].slug").value("yeni-musteri"));
     }
-
-    // ---- Toplu işlem ----
 
     @Test
     void superAdminAccountsCannotBeDeleted() throws Exception {
@@ -193,15 +186,12 @@ class SuperAdminAdvancedTests {
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
     }
 
-    // ---- Menü yedeği ----
-
     @Test
     void backupIsAZipWithMenuJsonAndImages() throws Exception {
         String list = mvc.perform(get("/api/superadmin/restaurants").header("Authorization", auth))
                 .andReturn()
                 .getResponse()
                 .getContentAsString();
-        // Kayıt sırası: id, slug, name, ...
         var idMatcher = Pattern.compile("\"id\":\"([^\"]+)\",\"slug\":\"qir7-5imv\"").matcher(list);
         assertTrue(idMatcher.find(), list);
         String demoId = idMatcher.group(1);

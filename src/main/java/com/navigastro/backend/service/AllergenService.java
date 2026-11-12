@@ -20,7 +20,6 @@ public class AllergenService {
     private final AllergenRepository allergenRepository;
     private final RestaurantService restaurantService;
 
-    /** Alerjenler menüde her zaman herkese açıktır, auth gerektirmez. */
     public List<AllergenResponse> listPublic(UUID restaurantId) {
         return allergenRepository.findByRestaurantIdOrderBySortOrderAsc(restaurantId).stream()
                 .map(AllergenResponse::from)

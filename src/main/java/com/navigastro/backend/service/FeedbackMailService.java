@@ -12,11 +12,7 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.stereotype.Service;
 
-/**
- * Değerlendirme e-postasını SMTP ile gönderir (MAIL_HOST, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD, MAIL_FROM).
- * MAIL_HOST yoksa: geliştirme/testte mail gönderilmez, içeriği log'a yazılır (yerelde gerçek mail atılmasın);
- * canlıda ise gönderim başarısız sayılır ki değerlendirme sessizce kaybolmasın.
- */
+/** SMTP ile gönderir (MAIL_*). MAIL_HOST yoksa dev/testte log'a yazılır, prod'da hata verir (değerlendirme sessizce kaybolmasın). */
 @Service
 @Slf4j
 public class FeedbackMailService {
@@ -42,7 +38,7 @@ public class FeedbackMailService {
         s.setHost(host);
         s.setPort(port);
         Properties props = s.getJavaMailProperties();
-        // Takılı kalan SMTP sunucusu müşterinin isteğini sonsuza dek bekletmesin.
+        // Takılı SMTP isteği sonsuza dek bekletmesin.
         props.put("mail.smtp.connectiontimeout", "5000");
         props.put("mail.smtp.timeout", "8000");
         props.put("mail.smtp.writetimeout", "8000");
@@ -81,7 +77,6 @@ public class FeedbackMailService {
         }
     }
 
-    /** Müşteriye "tekrar dene" dedirten, sunucu kaynaklı gönderim hatası. */
     static class FeedbackSendException extends ApiException {
         FeedbackSendException() {
             super(ErrorCode.FEEDBACK_SEND_FAILED, "Değerlendirme şu anda gönderilemedi", null);

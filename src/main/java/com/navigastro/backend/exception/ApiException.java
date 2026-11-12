@@ -3,7 +3,7 @@ package com.navigastro.backend.exception;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 
-/** Kodlu hataların ortak tabanı: HTTP durumu alt sınıftan, kod ve parametreler (ör. {"daysLeft": 12}) buradan gelir. */
+/** Kodlu hataların tabanı: HTTP durumu alt sınıftan, kod ve params buradan. */
 public abstract class ApiException extends RuntimeException {
 
     private final ErrorCode code;
