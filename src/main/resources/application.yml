@@ -31,6 +31,11 @@ spring:
 
 server:
   port: 8080
+  # Menü JSON'u büyük ve çok tekrarlı: sıkıştırma gönderilen veriyi kabaca 5-10 kat küçültür.
+  compression:
+    enabled: true
+    mime-types: application/json
+    min-response-size: 1024
 
 navigastro:
   jwt:

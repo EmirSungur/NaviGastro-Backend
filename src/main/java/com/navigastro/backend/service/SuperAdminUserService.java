@@ -65,6 +65,7 @@ public class SuperAdminUserService {
             UserRole role,
             UUID restaurantId,
             String status,
+            String flag,
             String sort,
             boolean descending) {
         int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
@@ -83,11 +84,21 @@ public class SuperAdminUserService {
         boolean hasQuery = query != null && !query.isBlank();
         String like = hasQuery ? "%" + escapeLike(query.trim().toLowerCase(Locale.ROOT)) + "%" : "%";
 
+        // "defaultPassword" bayrağı: bcrypt veritabanında karşılaştırılamadığından kimlikler burada bulunur.
+        boolean hasIds = "defaultPassword".equals(flag);
+        List<UUID> ids = hasIds ? defaultPasswordAccountIds() : List.of(new UUID(0, 0));
+        if (hasIds && ids.isEmpty()) {
+            return new PageResponse<>(List.of(), 0, safePage, safeSize);
+        }
+
         var result = userRepository.search(
                 role != null,
                 role != null ? role : UserRole.RESTAURANT_ADMIN,
                 "active".equals(status) || "inactive".equals(status),
                 "active".equals(status),
+                hasIds,
+                ids,
+                "neverLoggedIn".equals(flag),
                 hasQuery,
                 like,
                 restaurantId != null,
@@ -200,7 +211,7 @@ public class SuperAdminUserService {
             throw new BadRequestException(ErrorCode.CANNOT_DELETE_SELF, "Kendi hesabınızı silemezsiniz");
         }
         if (user.getRole() == UserRole.SUPER_ADMIN) {
-            requireAnotherActiveSuperAdminExists(ErrorCode.LAST_SUPER_ADMIN_DELETE, "Son süper admin hesabı silinemez");
+            throw new BadRequestException(ErrorCode.SUPER_ADMIN_NOT_DELETABLE, "Süper admin hesapları silinemez");
         }
 
         restaurantAdminRepository.deleteByUserId(targetUserId);
@@ -210,11 +221,32 @@ public class SuperAdminUserService {
     /** Hâlâ varsayılan şifreyi kullanan, migration ile gelen hesapların sayısı (özet kartı için). */
     @Transactional(readOnly = true)
     public long countDefaultPasswordAccounts() {
+        return defaultPasswordAccountIds().size();
+    }
+
+    private List<UUID> defaultPasswordAccountIds() {
         return SeedAccounts.DEFAULT_PASSWORDS.keySet().stream()
                 .map(userRepository::findByEmail)
                 .flatMap(java.util.Optional::stream)
                 .filter(this::usesDefaultPassword)
-                .count();
+                .map(User::getId)
+                .toList();
+    }
+
+    /** Kullanıcıyı verilen restoranın yöneticilerine ekler (mevcut yetkilerini korur; zaten üyeyse bir şey yapmaz). */
+    @Transactional
+    public void addRestaurant(UUID userId, UUID restaurantId) {
+        find(userId);
+        restaurantRepository
+                .findById(restaurantId)
+                .orElseThrow(() -> new NotFoundException(ErrorCode.RESTAURANT_NOT_FOUND, "Restoran bulunamadı: " + restaurantId));
+        if (restaurantAdminRepository.existsByUserIdAndRestaurantId(userId, restaurantId)) {
+            return;
+        }
+        RestaurantAdmin membership = new RestaurantAdmin();
+        membership.setUserId(userId);
+        membership.setRestaurantId(restaurantId);
+        restaurantAdminRepository.save(membership);
     }
 
     private User find(UUID id) {

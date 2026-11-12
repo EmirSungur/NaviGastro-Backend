@@ -62,6 +62,44 @@
         "required" : [ "maxImageBytes", "passwordMinLength" ],
         "type" : "object"
       },
+      "BulkUserActionRequest" : {
+        "properties" : {
+          "action" : {
+            "enum" : [ "ENABLE", "DISABLE", "ADD_RESTAURANT" ],
+            "type" : "string"
+          },
+          "restaurantId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "userIds" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "minItems" : 1,
+            "type" : "array"
+          }
+        },
+        "required" : [ "action", "userIds" ],
+        "type" : "object"
+      },
+      "BulkUserActionResponse" : {
+        "properties" : {
+          "failures" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Failure"
+            },
+            "type" : "array"
+          },
+          "succeeded" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "failures", "succeeded" ],
+        "type" : "object"
+      },
       "CategoryRequest" : {
         "properties" : {
           "imageUrl" : {
@@ -132,7 +170,7 @@
         "type" : "object"
       },
       "ErrorCode" : {
-        "enum" : [ "ALLERGEN_NOT_FOUND", "CATEGORY_NOT_FOUND", "PRODUCT_NOT_FOUND", "TAG_NOT_FOUND", "RESTAURANT_NOT_FOUND", "USER_NOT_FOUND", "RESOURCE_NOT_FOUND", "SELECTED_USER_NOT_FOUND", "SELECTED_RESTAURANT_NOT_FOUND", "INVALID_CREDENTIALS", "WRONG_PASSWORD", "ACCOUNT_DISABLED", "TOO_MANY_LOGIN_ATTEMPTS", "NOT_RESTAURANT_ADMIN", "UPLOAD_INVALID_CONTEXT", "UPLOAD_EMPTY", "UPLOAD_TOO_LARGE", "UPLOAD_NOT_IMAGE", "UPLOAD_INVALID_PATH", "INVALID_CATEGORY", "INVALID_ALLERGENS", "INVALID_TAGS", "QR_REGENERATE_LIMIT", "SLUG_TAKEN", "SLUG_INVALID", "DELETE_CONFIRM_MISMATCH", "PASSWORD_REQUIRED", "PASSWORD_TOO_SHORT", "EMAIL_TAKEN", "USERNAME_TAKEN", "CANNOT_REMOVE_OWN_SUPER_ADMIN", "CANNOT_DISABLE_SELF", "CANNOT_DELETE_SELF", "LAST_SUPER_ADMIN_DEMOTE", "LAST_SUPER_ADMIN_DISABLE", "LAST_SUPER_ADMIN_DELETE", "VALIDATION_FAILED", "INTERNAL_ERROR" ],
+        "enum" : [ "ALLERGEN_NOT_FOUND", "CATEGORY_NOT_FOUND", "PRODUCT_NOT_FOUND", "TAG_NOT_FOUND", "RESTAURANT_NOT_FOUND", "USER_NOT_FOUND", "RESOURCE_NOT_FOUND", "SELECTED_USER_NOT_FOUND", "SELECTED_RESTAURANT_NOT_FOUND", "INVALID_CREDENTIALS", "WRONG_PASSWORD", "ACCOUNT_DISABLED", "TOO_MANY_LOGIN_ATTEMPTS", "NOT_RESTAURANT_ADMIN", "UPLOAD_INVALID_CONTEXT", "UPLOAD_EMPTY", "UPLOAD_TOO_LARGE", "UPLOAD_NOT_IMAGE", "UPLOAD_INVALID_PATH", "INVALID_CATEGORY", "INVALID_ALLERGENS", "INVALID_TAGS", "QR_REGENERATE_LIMIT", "SLUG_TAKEN", "SLUG_INVALID", "SLUG_RESERVED", "DELETE_CONFIRM_MISMATCH", "PASSWORD_REQUIRED", "PASSWORD_TOO_SHORT", "EMAIL_TAKEN", "USERNAME_TAKEN", "CANNOT_REMOVE_OWN_SUPER_ADMIN", "CANNOT_DISABLE_SELF", "CANNOT_DELETE_SELF", "LAST_SUPER_ADMIN_DEMOTE", "LAST_SUPER_ADMIN_DISABLE", "SUPER_ADMIN_NOT_DELETABLE", "VALIDATION_FAILED", "INTERNAL_ERROR" ],
         "type" : "string"
       },
       "ErrorResponse" : {
@@ -156,6 +194,21 @@
           }
         },
         "required" : [ "code", "error", "params", "status", "timestamp" ],
+        "type" : "object"
+      },
+      "Failure" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "userId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "LoginRequest" : {
@@ -194,6 +247,43 @@
           }
         },
         "required" : [ "email", "expiresInSeconds", "role", "token", "userId" ],
+        "type" : "object"
+      },
+      "OnboardingRequest" : {
+        "properties" : {
+          "adminEmail" : {
+            "format" : "email",
+            "minLength" : 1,
+            "type" : "string"
+          },
+          "adminPassword" : {
+            "minLength" : 1,
+            "type" : "string"
+          },
+          "adminUsername" : {
+            "type" : [ "string", "null" ]
+          },
+          "restaurantName" : {
+            "minLength" : 1,
+            "type" : "string"
+          },
+          "slug" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "adminEmail", "adminPassword", "restaurantName" ],
+        "type" : "object"
+      },
+      "OnboardingResponse" : {
+        "properties" : {
+          "admin" : {
+            "$ref" : "#/components/schemas/SuperAdminUserResponse"
+          },
+          "restaurant" : {
+            "$ref" : "#/components/schemas/SuperAdminRestaurantResponse"
+          }
+        },
+        "required" : [ "admin", "restaurant" ],
         "type" : "object"
       },
       "PageResponseSuperAdminUserResponse" : {
@@ -466,11 +556,14 @@
           "slug" : {
             "type" : "string"
           },
+          "superAdmin" : {
+            "type" : "boolean"
+          },
           "superAdminView" : {
             "type" : "boolean"
           }
         },
-        "required" : [ "id", "name", "slug", "superAdminView" ],
+        "required" : [ "id", "name", "slug", "superAdmin", "superAdminView" ],
         "type" : "object"
       },
       "RestaurantSummary" : {
@@ -803,6 +896,16 @@
         },
         "type" : "object"
       },
+      "SlugSuggestionResponse" : {
+        "properties" : {
+          "slug" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "slug" ],
+        "type" : "object"
+      },
+      "StreamingResponseBody" : { },
       "SuperAdminActiveRequest" : {
         "properties" : {
           "active" : {
@@ -899,12 +1002,24 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "restaurantsWithoutAdmin" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "restaurantsWithoutSettings" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "users" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "usersNeverLoggedIn" : {
             "format" : "int64",
             "type" : "integer"
           }
         },
-        "required" : [ "activeRestaurants", "activeUsers", "defaultPasswordAccounts", "products", "restaurants", "users" ],
+        "required" : [ "activeRestaurants", "activeUsers", "defaultPasswordAccounts", "products", "restaurants", "restaurantsWithoutAdmin", "restaurantsWithoutSettings", "users", "usersNeverLoggedIn" ],
         "type" : "object"
       },
       "SuperAdminUserRequest" : {
@@ -1983,6 +2098,34 @@
         "tags" : [ "restaurant-controller" ]
       }
     },
+    "/api/superadmin/onboarding" : {
+      "post" : {
+        "operationId" : "onboard",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OnboardingRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OnboardingResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "super-admin-user-controller" ]
+      }
+    },
     "/api/superadmin/restaurants" : {
       "get" : {
         "operationId" : "listRestaurants",
@@ -2021,6 +2164,32 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/SuperAdminRestaurantResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "super-admin-user-controller" ]
+      }
+    },
+    "/api/superadmin/restaurants/slug-suggestion" : {
+      "get" : {
+        "operationId" : "suggestSlug",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "name",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SlugSuggestionResponse"
                 }
               }
             },
@@ -2166,6 +2335,33 @@
         "tags" : [ "super-admin-user-controller" ]
       }
     },
+    "/api/superadmin/restaurants/{restaurantId}/backup" : {
+      "get" : {
+        "operationId" : "backupRestaurant",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "restaurantId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StreamingResponseBody"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "super-admin-user-controller" ]
+      }
+    },
     "/api/superadmin/stats" : {
       "get" : {
         "operationId" : "stats",
@@ -2237,6 +2433,13 @@
           }
         }, {
           "in" : "query",
+          "name" : "flag",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
           "name" : "sort",
           "required" : false,
           "schema" : {
@@ -2284,6 +2487,34 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/SuperAdminUserResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "super-admin-user-controller" ]
+      }
+    },
+    "/api/superadmin/users/bulk" : {
+      "post" : {
+        "operationId" : "bulk",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BulkUserActionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BulkUserActionResponse"
                 }
               }
             },

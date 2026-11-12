@@ -64,7 +64,7 @@ public class SuperAdminRestaurantService {
     public SuperAdminRestaurantResponse create(SuperAdminRestaurantRequest request) {
         String slug = normalizeSlug(request.slug());
         if (slug == null) {
-            slug = randomUniqueSlug();
+            slug = suggestSlug(request.name());
         } else if (restaurantRepository.findBySlug(slug).isPresent()) {
             throw new BadRequestException(ErrorCode.SLUG_TAKEN, "Bu adres (slug) zaten kullanılıyor: " + slug, Map.of("slug", slug));
         }
@@ -149,6 +149,16 @@ public class SuperAdminRestaurantService {
         return restaurantRepository.countByActiveTrue();
     }
 
+    /** Hiç yöneticisi olmayan restoranlar. */
+    public long countWithoutAdmin() {
+        return restaurantRepository.count() - restaurantAdminRepository.countAdminsPerRestaurant().size();
+    }
+
+    /** Ayarları hiç kaydedilmemiş restoranlar (menü bağlantısı henüz token'sız). */
+    public long countWithoutSettings() {
+        return restaurantRepository.count() - settingsRepository.count();
+    }
+
     private Restaurant find(UUID id) {
         return restaurantRepository.findById(id).orElseThrow(() -> new NotFoundException(ErrorCode.RESTAURANT_NOT_FOUND, "Restoran bulunamadı: " + id));
     }
@@ -189,7 +199,34 @@ public class SuperAdminRestaurantService {
         if (s.length() < 3 || s.length() > 60 || !SLUG.matcher(s).matches()) {
             throw new BadRequestException(ErrorCode.SLUG_INVALID, "Adres yalnızca küçük harf, rakam ve tire içermeli (3-60 karakter)");
         }
+        if (SlugRules.isReserved(s)) {
+            throw new BadRequestException(ErrorCode.SLUG_RESERVED, "Bu ad uygulamanın kendi yolu olduğu için adres olamaz: " + s, Map.of("slug", s));
+        }
         return s;
+    }
+
+    /**
+     * Restoran adından boş ve geçerli bir adres önerir: "Lezzet Sofrası" -> "lezzet-sofrasi"; kullanımdaysa ya da
+     * ayrılmış bir adsa "lezzet-sofrasi-2", "-3"... denenir. Ad adrese çevrilemezse rastgele bir adres döner.
+     */
+    @Transactional(readOnly = true)
+    public String suggestSlug(String name) {
+        String base = SlugRules.slugify(name);
+        if (base.isEmpty()) {
+            return randomUniqueSlug();
+        }
+        String candidate = base;
+        for (int n = 2; unavailable(candidate); n++) {
+            if (n > 99) {
+                return randomUniqueSlug();
+            }
+            candidate = base + "-" + n;
+        }
+        return candidate;
+    }
+
+    private boolean unavailable(String slug) {
+        return SlugRules.isReserved(slug) || restaurantRepository.findBySlug(slug).isPresent();
     }
 
     private String randomUniqueSlug() {

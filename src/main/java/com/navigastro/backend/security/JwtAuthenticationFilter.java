@@ -22,6 +22,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
     private final com.navigastro.backend.repository.UserRepository userRepository;
 
+    /**
+     * Asenkron yanıtlarda (ör. StreamingResponseBody ile menü yedeği indirme) istek sunucu tarafında ikinci kez
+     * (ASYNC dispatch) filtre zincirinden geçer. OncePerRequestFilter bunu varsayılan olarak atlar; o zaman kimlik
+     * yeniden kurulmaz ve yetkilendirme yanıtın sonunda reddederdi. Bu yüzden asenkron aşamada da çalışmalı.
+     */
+    @Override
+    protected boolean shouldNotFilterAsyncDispatch() {
+        return false;
+    }
+
     @Override
     protected void doFilterInternal(
             HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)

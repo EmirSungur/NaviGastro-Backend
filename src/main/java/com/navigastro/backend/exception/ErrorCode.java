@@ -41,6 +41,7 @@ public enum ErrorCode {
     // Süper admin: restoran
     SLUG_TAKEN,
     SLUG_INVALID,
+    SLUG_RESERVED,
     DELETE_CONFIRM_MISMATCH,
 
     // Süper admin: kullanıcı
@@ -53,7 +54,7 @@ public enum ErrorCode {
     CANNOT_DELETE_SELF,
     LAST_SUPER_ADMIN_DEMOTE,
     LAST_SUPER_ADMIN_DISABLE,
-    LAST_SUPER_ADMIN_DELETE,
+    SUPER_ADMIN_NOT_DELETABLE,
 
     // Genel
     VALIDATION_FAILED,

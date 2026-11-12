@@ -7,7 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Süper admin panelinin tepesindeki özet kartları. */
+/** Süper admin panelinin tepesindeki özet kartları ve "dikkat gerektirenler" sayaçları. */
 @Service
 @RequiredArgsConstructor
 public class SuperAdminStatsService {
@@ -25,6 +25,9 @@ public class SuperAdminStatsService {
                 userRepository.count(),
                 userRepository.countByActiveTrue(),
                 productRepository.count(),
-                userService.countDefaultPasswordAccounts());
+                userService.countDefaultPasswordAccounts(),
+                restaurantService.countWithoutAdmin(),
+                restaurantService.countWithoutSettings(),
+                userRepository.countByActiveTrueAndLastLoginAtIsNull());
     }
 }

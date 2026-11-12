@@ -1,5 +1,7 @@
 package com.navigastro.backend.service;
 
+import java.io.InputStream;
+import org.springframework.core.io.ClassPathResource;
 import com.navigastro.backend.config.AppLimits;
 import java.util.Map;
 import com.navigastro.backend.exception.ErrorCode;
@@ -78,6 +80,22 @@ public class FileStorageService {
         } catch (IOException ignored) {
             // Dosya zaten yoksa ya da kilitliyse sessizce geç — kritik değil.
         }
+    }
+
+    /**
+     * Yüklenmiş bir dosyayı okumak için açar (önce disk, yoksa pakete gömülü demo görselleri). Bulunamazsa ya da
+     * yol dışarı çıkıyorsa null döner; çağıran akışı kapatmalıdır.
+     */
+    public InputStream open(String relativePath) throws IOException {
+        if (relativePath == null || relativePath.isBlank() || relativePath.contains("..")) {
+            return null;
+        }
+        Path target = root.resolve(relativePath).normalize();
+        if (target.startsWith(root) && Files.isRegularFile(target)) {
+            return Files.newInputStream(target);
+        }
+        ClassPathResource seed = new ClassPathResource("seed-images/" + relativePath);
+        return seed.exists() ? seed.getInputStream() : null;
     }
 
     /** Restoran silinirken ona ait tüm yüklenmiş dosyaları kaldırır. */

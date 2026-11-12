@@ -36,6 +36,8 @@ public class RestaurantController {
         UUID userId = CurrentUser.id(authentication);
         Restaurant restaurant = restaurantService.requireAdminAccess(userId, slug);
         return RestaurantAccessResponse.from(
-                restaurant, restaurantService.isSuperAdminView(userId, restaurant.getId()));
+                restaurant,
+                restaurantService.isSuperAdminView(userId, restaurant.getId()),
+                restaurantService.isSuperAdmin(userId));
     }
 }
