@@ -167,6 +167,7 @@ public class SuperAdminUserService {
         if (request.password() != null && !request.password().isBlank()) {
             requireStrongEnough(request.password());
             user.setPasswordHash(passwordEncoder.encode(request.password()));
+            user.setPasswordChangedAt(java.time.Instant.now().truncatedTo(java.time.temporal.ChronoUnit.SECONDS));
         }
         userRepository.save(user);
 

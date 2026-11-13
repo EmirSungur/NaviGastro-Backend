@@ -37,8 +37,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (header != null && header.startsWith("Bearer ")) {
             try {
                 JwtService.AuthenticatedUser user = jwtService.parse(header.substring(7));
-                // Devre dışı/silinmiş kullanıcının eski token'ı geçersiz.
-                if (!userRepository.existsByIdAndActiveTrue(user.id())) {
+                // Devre dışı/silinmiş kullanıcının ya da şifresi sonradan değişen hesabın eski token'ı geçersiz.
+                if (!userRepository.isSessionValid(user.id(), user.issuedAt())) {
                     SecurityContextHolder.clearContext();
                     filterChain.doFilter(request, response);
                     return;

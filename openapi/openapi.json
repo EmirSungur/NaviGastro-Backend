@@ -170,7 +170,7 @@
         "type" : "object"
       },
       "ErrorCode" : {
-        "enum" : [ "ALLERGEN_NOT_FOUND", "CATEGORY_NOT_FOUND", "PRODUCT_NOT_FOUND", "TAG_NOT_FOUND", "RESTAURANT_NOT_FOUND", "USER_NOT_FOUND", "RESOURCE_NOT_FOUND", "SELECTED_USER_NOT_FOUND", "SELECTED_RESTAURANT_NOT_FOUND", "INVALID_CREDENTIALS", "WRONG_PASSWORD", "ACCOUNT_DISABLED", "TOO_MANY_LOGIN_ATTEMPTS", "NOT_RESTAURANT_ADMIN", "UPLOAD_INVALID_CONTEXT", "UPLOAD_EMPTY", "UPLOAD_TOO_LARGE", "UPLOAD_NOT_IMAGE", "UPLOAD_INVALID_PATH", "INVALID_CATEGORY", "INVALID_ALLERGENS", "INVALID_TAGS", "QR_REGENERATE_LIMIT", "SLUG_TAKEN", "SLUG_INVALID", "SLUG_RESERVED", "STAFF_NOT_FOUND", "FEEDBACK_DISABLED", "FEEDBACK_INVALID_TOKEN", "FEEDBACK_STAFF_REQUIRED", "FEEDBACK_REASON_REQUIRED", "FEEDBACK_RATE_LIMITED", "FEEDBACK_SEND_FAILED", "FEEDBACK_EMAIL_REQUIRED", "FEEDBACK_EMAIL_INVALID", "FEEDBACK_REASON_INVALID", "DELETE_CONFIRM_MISMATCH", "PASSWORD_REQUIRED", "PASSWORD_TOO_SHORT", "EMAIL_TAKEN", "USERNAME_TAKEN", "CANNOT_REMOVE_OWN_SUPER_ADMIN", "CANNOT_DISABLE_SELF", "CANNOT_DELETE_SELF", "LAST_SUPER_ADMIN_DEMOTE", "LAST_SUPER_ADMIN_DISABLE", "SUPER_ADMIN_NOT_DELETABLE", "VALIDATION_FAILED", "INTERNAL_ERROR" ],
+        "enum" : [ "ALLERGEN_NOT_FOUND", "CATEGORY_NOT_FOUND", "PRODUCT_NOT_FOUND", "TAG_NOT_FOUND", "RESTAURANT_NOT_FOUND", "USER_NOT_FOUND", "RESOURCE_NOT_FOUND", "SELECTED_USER_NOT_FOUND", "SELECTED_RESTAURANT_NOT_FOUND", "INVALID_CREDENTIALS", "WRONG_PASSWORD", "ACCOUNT_DISABLED", "TOO_MANY_LOGIN_ATTEMPTS", "NOT_RESTAURANT_ADMIN", "UPLOAD_INVALID_CONTEXT", "UPLOAD_EMPTY", "UPLOAD_TOO_LARGE", "UPLOAD_NOT_IMAGE", "UPLOAD_INVALID_PATH", "INVALID_CATEGORY", "INVALID_ALLERGENS", "INVALID_TAGS", "QR_REGENERATE_LIMIT", "SLUG_TAKEN", "SLUG_INVALID", "SLUG_RESERVED", "STAFF_NOT_FOUND", "FEEDBACK_DISABLED", "FEEDBACK_INVALID_TOKEN", "FEEDBACK_STAFF_REQUIRED", "FEEDBACK_REASON_REQUIRED", "FEEDBACK_RATE_LIMITED", "FEEDBACK_SEND_FAILED", "FEEDBACK_EMAIL_REQUIRED", "FEEDBACK_EMAIL_INVALID", "FEEDBACK_REASON_INVALID", "DELETE_CONFIRM_MISMATCH", "PASSWORD_REQUIRED", "PASSWORD_TOO_SHORT", "PASSWORD_RESET_INVALID", "EMAIL_TAKEN", "USERNAME_TAKEN", "CANNOT_REMOVE_OWN_SUPER_ADMIN", "CANNOT_DISABLE_SELF", "CANNOT_DELETE_SELF", "LAST_SUPER_ADMIN_DEMOTE", "LAST_SUPER_ADMIN_DISABLE", "SUPER_ADMIN_NOT_DELETABLE", "VALIDATION_FAILED", "INTERNAL_ERROR" ],
         "type" : "string"
       },
       "ErrorResponse" : {
@@ -279,6 +279,17 @@
           }
         },
         "required" : [ "foodRating", "serviceRating", "speedRating", "tableNumber" ],
+        "type" : "object"
+      },
+      "ForgotPasswordRequest" : {
+        "properties" : {
+          "email" : {
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "email" ],
         "type" : "object"
       },
       "LoginRequest" : {
@@ -618,6 +629,22 @@
           }
         },
         "required" : [ "orderedIds" ],
+        "type" : "object"
+      },
+      "ResetPasswordRequest" : {
+        "properties" : {
+          "newPassword" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "token" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "newPassword", "token" ],
         "type" : "object"
       },
       "RestaurantAccessResponse" : {
@@ -2278,6 +2305,27 @@
         "tags" : [ "upload-controller" ]
       }
     },
+    "/api/auth/forgot-password" : {
+      "post" : {
+        "operationId" : "forgotPassword",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ForgotPasswordRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "auth-controller" ]
+      }
+    },
     "/api/auth/login" : {
       "post" : {
         "operationId" : "login",
@@ -2301,6 +2349,27 @@
               }
             },
             "description" : "OK"
+          }
+        },
+        "tags" : [ "auth-controller" ]
+      }
+    },
+    "/api/auth/reset-password" : {
+      "post" : {
+        "operationId" : "resetPassword",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ResetPasswordRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
           }
         },
         "tags" : [ "auth-controller" ]

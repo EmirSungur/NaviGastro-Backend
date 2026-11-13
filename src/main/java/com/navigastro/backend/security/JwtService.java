@@ -57,8 +57,8 @@ public class JwtService {
             } catch (IllegalArgumentException ignored) {
             }
         }
-        return new AuthenticatedUser(userId, role);
+        return new AuthenticatedUser(userId, role, claims.getIssuedAt().toInstant());
     }
 
-    public record AuthenticatedUser(UUID id, UserRole role) {}
+    public record AuthenticatedUser(UUID id, UserRole role, Instant issuedAt) {}
 }

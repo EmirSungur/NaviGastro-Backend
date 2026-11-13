@@ -12,16 +12,16 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.stereotype.Service;
 
-/** SMTP ile gönderir (MAIL_*). MAIL_HOST yoksa dev/testte log'a yazılır, prod'da hata verir (değerlendirme sessizce kaybolmasın). */
+/** SMTP ile e-posta gönderir (MAIL_*). MAIL_HOST yoksa dev/testte log'a yazılır, prod'da hata verir (mesaj sessizce kaybolmasın). */
 @Service
 @Slf4j
-public class FeedbackMailService {
+public class MailService {
 
     private final JavaMailSenderImpl sender;
     private final Environment environment;
     private final String from;
 
-    public FeedbackMailService(
+    public MailService(
             Environment environment,
             @Value("${navigastro.mail.host:}") String host,
             @Value("${navigastro.mail.port:587}") int port,

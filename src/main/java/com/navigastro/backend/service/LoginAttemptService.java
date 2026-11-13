@@ -1,41 +1,37 @@
 package com.navigastro.backend.service;
 
 import java.time.Duration;
-import java.time.Instant;
 import java.util.Locale;
-import java.util.concurrent.ConcurrentHashMap;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-/** Bellek içi: art arda {@value #MAX_FAILURES} hatada {@value #LOCK_MINUTES} dk kilit. Tek sunucu için yeterli. */
+/**
+ * Şifre denemelerine karşı koruma: aynı kullanıcı kimliği için {@value #MAX_FAILURES} hatalı denemeden sonra pencere
+ * ({@value #LOCK_MINUTES} dk) dolana kadar kilitler. Sayaç veritabanındadır (yeniden başlatmada ve çok sunucuda korunur).
+ */
 @Service
+@RequiredArgsConstructor
 public class LoginAttemptService {
 
     static final int MAX_FAILURES = 5;
     static final long LOCK_MINUTES = 15;
+    private static final Duration WINDOW = Duration.ofMinutes(LOCK_MINUTES);
 
-    private record Entry(int failures, Instant lockedUntil) {}
-
-    private final ConcurrentHashMap<String, Entry> entries = new ConcurrentHashMap<>();
+    private final RateLimitStore store;
 
     private static String key(String identifier) {
-        return identifier.trim().toLowerCase(Locale.ROOT);
+        return "login:" + identifier.trim().toLowerCase(Locale.ROOT);
     }
 
     public boolean isLocked(String identifier) {
-        Entry e = entries.get(key(identifier));
-        return e != null && e.lockedUntil() != null && e.lockedUntil().isAfter(Instant.now());
+        return store.count(key(identifier), WINDOW) >= MAX_FAILURES;
     }
 
     public void recordFailure(String identifier) {
-        entries.merge(key(identifier), new Entry(1, null), (old, ignored) -> {
-            boolean expired = old.lockedUntil() != null && !old.lockedUntil().isAfter(Instant.now());
-            int failures = expired ? 1 : old.failures() + 1;
-            Instant lock = failures >= MAX_FAILURES ? Instant.now().plus(Duration.ofMinutes(LOCK_MINUTES)) : null;
-            return new Entry(failures, lock);
-        });
+        store.hit(key(identifier), WINDOW);
     }
 
     public void recordSuccess(String identifier) {
-        entries.remove(key(identifier));
+        store.reset(key(identifier));
     }
 }
