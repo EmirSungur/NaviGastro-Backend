@@ -68,7 +68,7 @@ Yalnızca backend'i yerelde çalıştırmak için (boş bir `navigastro` veritab
 |---|---|---|
 | `dev` | Profil verilmezse varsayılan | Geliştirme varsayılanları (yerel veritabanı, geliştirme JWT sırrı) |
 | `test` | `./mvnw test` | Ayrı, tek kullanımlık veritabanı (`deploy/docker-compose.test.yml`, port 5434) |
-| `prod` | `SPRING_PROFILES_ACTIVE=prod` | **Hiçbir varsayılan yok**: `DB_*`, `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`, `IMAGE_BASE_URL` eksikse başlamaz |
+| `prod` | `SPRING_PROFILES_ACTIVE=prod` | **Hiçbir varsayılan yok**: `DB_*`, `JWT_SECRET`, `TOTP_ENCRYPTION_KEY`, `CORS_ALLOWED_ORIGINS`, `IMAGE_BASE_URL` eksikse başlamaz |
 
 `prod`'da ayrıca migration'la gelen herkesin bildiği hesaplar (`testadmin`, `superadmin`) otomatik devre dışı bırakılır ve ilk
 kurulumda `BOOTSTRAP_ADMIN_EMAIL` / `BOOTSTRAP_ADMIN_PASSWORD` ile gerçek bir süper admin oluşturulur.

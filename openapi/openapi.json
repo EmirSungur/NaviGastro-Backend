@@ -170,7 +170,7 @@
         "type" : "object"
       },
       "ErrorCode" : {
-        "enum" : [ "ALLERGEN_NOT_FOUND", "CATEGORY_NOT_FOUND", "PRODUCT_NOT_FOUND", "TAG_NOT_FOUND", "RESTAURANT_NOT_FOUND", "USER_NOT_FOUND", "RESOURCE_NOT_FOUND", "SELECTED_USER_NOT_FOUND", "SELECTED_RESTAURANT_NOT_FOUND", "INVALID_CREDENTIALS", "WRONG_PASSWORD", "ACCOUNT_DISABLED", "TOO_MANY_LOGIN_ATTEMPTS", "NOT_RESTAURANT_ADMIN", "UPLOAD_INVALID_CONTEXT", "UPLOAD_EMPTY", "UPLOAD_TOO_LARGE", "UPLOAD_NOT_IMAGE", "UPLOAD_INVALID_PATH", "INVALID_CATEGORY", "INVALID_ALLERGENS", "INVALID_TAGS", "QR_REGENERATE_LIMIT", "SLUG_TAKEN", "SLUG_INVALID", "SLUG_RESERVED", "STAFF_NOT_FOUND", "FEEDBACK_DISABLED", "FEEDBACK_INVALID_TOKEN", "FEEDBACK_STAFF_REQUIRED", "FEEDBACK_REASON_REQUIRED", "FEEDBACK_RATE_LIMITED", "FEEDBACK_SEND_FAILED", "FEEDBACK_EMAIL_REQUIRED", "FEEDBACK_EMAIL_INVALID", "FEEDBACK_REASON_INVALID", "DELETE_CONFIRM_MISMATCH", "PASSWORD_REQUIRED", "PASSWORD_TOO_SHORT", "PASSWORD_RESET_INVALID", "EMAIL_TAKEN", "USERNAME_TAKEN", "CANNOT_REMOVE_OWN_SUPER_ADMIN", "CANNOT_DISABLE_SELF", "CANNOT_DELETE_SELF", "LAST_SUPER_ADMIN_DEMOTE", "LAST_SUPER_ADMIN_DISABLE", "SUPER_ADMIN_NOT_DELETABLE", "VALIDATION_FAILED", "INTERNAL_ERROR" ],
+        "enum" : [ "ALLERGEN_NOT_FOUND", "CATEGORY_NOT_FOUND", "PRODUCT_NOT_FOUND", "TAG_NOT_FOUND", "RESTAURANT_NOT_FOUND", "USER_NOT_FOUND", "RESOURCE_NOT_FOUND", "SELECTED_USER_NOT_FOUND", "SELECTED_RESTAURANT_NOT_FOUND", "INVALID_CREDENTIALS", "TWO_FACTOR_INVALID", "TWO_FACTOR_CHALLENGE_INVALID", "TWO_FACTOR_NOT_SETUP", "TWO_FACTOR_ALREADY_ENABLED", "WRONG_PASSWORD", "ACCOUNT_DISABLED", "TOO_MANY_LOGIN_ATTEMPTS", "NOT_RESTAURANT_ADMIN", "UPLOAD_INVALID_CONTEXT", "UPLOAD_EMPTY", "UPLOAD_TOO_LARGE", "UPLOAD_NOT_IMAGE", "UPLOAD_INVALID_PATH", "INVALID_CATEGORY", "INVALID_ALLERGENS", "INVALID_TAGS", "INVALID_TIMED_PRICE", "QR_REGENERATE_LIMIT", "SLUG_TAKEN", "SLUG_INVALID", "SLUG_RESERVED", "STAFF_NOT_FOUND", "FEEDBACK_DISABLED", "FEEDBACK_INVALID_TOKEN", "FEEDBACK_STAFF_REQUIRED", "FEEDBACK_REASON_REQUIRED", "FEEDBACK_RATE_LIMITED", "FEEDBACK_SEND_FAILED", "FEEDBACK_EMAIL_REQUIRED", "FEEDBACK_EMAIL_INVALID", "FEEDBACK_REASON_INVALID", "DELETE_CONFIRM_MISMATCH", "PASSWORD_REQUIRED", "PASSWORD_TOO_SHORT", "PASSWORD_RESET_INVALID", "EMAIL_TAKEN", "USERNAME_TAKEN", "CANNOT_REMOVE_OWN_SUPER_ADMIN", "CANNOT_DISABLE_SELF", "CANNOT_DELETE_SELF", "LAST_SUPER_ADMIN_DEMOTE", "LAST_SUPER_ADMIN_DISABLE", "SUPER_ADMIN_NOT_DELETABLE", "VALIDATION_FAILED", "INTERNAL_ERROR" ],
         "type" : "string"
       },
       "ErrorResponse" : {
@@ -308,8 +308,11 @@
       },
       "LoginResponse" : {
         "properties" : {
+          "challenge" : {
+            "type" : [ "string", "null" ]
+          },
           "email" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "expiresInSeconds" : {
             "format" : "int64",
@@ -317,17 +320,20 @@
           },
           "role" : {
             "enum" : [ "RESTAURANT_ADMIN", "SUPER_ADMIN" ],
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "token" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
+          },
+          "twoFactorRequired" : {
+            "type" : "boolean"
           },
           "userId" : {
             "format" : "uuid",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "email", "expiresInSeconds", "role", "token", "userId" ],
+        "required" : [ "challenge", "email", "expiresInSeconds", "role", "token", "twoFactorRequired", "userId" ],
         "type" : "object"
       },
       "OnboardingRequest" : {
@@ -441,6 +447,9 @@
           "isActive" : {
             "type" : [ "boolean", "null" ]
           },
+          "isSoldOut" : {
+            "type" : [ "boolean", "null" ]
+          },
           "name" : {
             "additionalProperties" : {
               "type" : "string"
@@ -464,6 +473,15 @@
               "type" : "string"
             },
             "type" : [ "array", "null" ]
+          },
+          "timedEnd" : {
+            "type" : [ "string", "null" ]
+          },
+          "timedPrice" : {
+            "type" : [ "number", "null" ]
+          },
+          "timedStart" : {
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "name", "price" ],
@@ -527,6 +545,9 @@
           "isActive" : {
             "type" : "boolean"
           },
+          "isSoldOut" : {
+            "type" : "boolean"
+          },
           "name" : {
             "additionalProperties" : {
               "type" : "string"
@@ -550,12 +571,21 @@
             },
             "type" : "array"
           },
+          "timedEnd" : {
+            "type" : [ "string", "null" ]
+          },
+          "timedPrice" : {
+            "type" : [ "number", "null" ]
+          },
+          "timedStart" : {
+            "type" : [ "string", "null" ]
+          },
           "updatedAt" : {
             "format" : "date-time",
             "type" : "string"
           }
         },
-        "required" : [ "allergenIds", "calories", "carbsG", "categoryId", "createdAt", "description", "discountPrice", "fatG", "galleryUrls", "id", "imageUrl", "ingredients", "isActive", "name", "price", "proteinG", "sortOrder", "tagIds", "updatedAt" ],
+        "required" : [ "allergenIds", "calories", "carbsG", "categoryId", "createdAt", "description", "discountPrice", "fatG", "galleryUrls", "id", "imageUrl", "ingredients", "isActive", "isSoldOut", "name", "price", "proteinG", "sortOrder", "tagIds", "timedEnd", "timedPrice", "timedStart", "updatedAt" ],
         "type" : "object"
       },
       "PublicMenuResponse" : {
@@ -605,6 +635,18 @@
           }
         },
         "required" : [ "allergens", "categories", "ok", "products", "reason", "settings", "staff", "tags" ],
+        "type" : "object"
+      },
+      "RecoveryCodesResponse" : {
+        "properties" : {
+          "codes" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "codes" ],
         "type" : "object"
       },
       "RegenerateQrTokenRequest" : {
@@ -1255,11 +1297,14 @@
             "enum" : [ "RESTAURANT_ADMIN", "SUPER_ADMIN" ],
             "type" : "string"
           },
+          "twoFactorEnabled" : {
+            "type" : "boolean"
+          },
           "username" : {
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "active", "createdAt", "defaultPassword", "email", "id", "lastLoginAt", "restaurants", "role", "username" ],
+        "required" : [ "active", "createdAt", "defaultPassword", "email", "id", "lastLoginAt", "restaurants", "role", "twoFactorEnabled", "username" ],
         "type" : "object"
       },
       "TagRequest" : {
@@ -1321,6 +1366,69 @@
         "required" : [ "color", "createdAt", "emoji", "id", "isQuickFilter", "name", "sortOrder" ],
         "type" : "object"
       },
+      "TwoFactorCodeRequest" : {
+        "properties" : {
+          "code" : {
+            "minLength" : 1,
+            "type" : "string"
+          }
+        },
+        "required" : [ "code" ],
+        "type" : "object"
+      },
+      "TwoFactorDisableRequest" : {
+        "properties" : {
+          "code" : {
+            "minLength" : 1,
+            "type" : "string"
+          },
+          "password" : {
+            "minLength" : 1,
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "password" ],
+        "type" : "object"
+      },
+      "TwoFactorLoginRequest" : {
+        "properties" : {
+          "challenge" : {
+            "minLength" : 1,
+            "type" : "string"
+          },
+          "code" : {
+            "minLength" : 1,
+            "type" : "string"
+          }
+        },
+        "required" : [ "challenge", "code" ],
+        "type" : "object"
+      },
+      "TwoFactorSetupResponse" : {
+        "properties" : {
+          "otpauthUrl" : {
+            "type" : "string"
+          },
+          "secret" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "otpauthUrl", "secret" ],
+        "type" : "object"
+      },
+      "TwoFactorStatusResponse" : {
+        "properties" : {
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "recoveryCodesLeft" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "enabled", "recoveryCodesLeft" ],
+        "type" : "object"
+      },
       "UploadResponse" : {
         "properties" : {
           "url" : {
@@ -1357,6 +1465,91 @@
   },
   "openapi" : "3.1.0",
   "paths" : {
+    "/api/account/2fa" : {
+      "get" : {
+        "operationId" : "status",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TwoFactorStatusResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "account-controller" ]
+      }
+    },
+    "/api/account/2fa/disable" : {
+      "post" : {
+        "operationId" : "disable",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TwoFactorDisableRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "account-controller" ]
+      }
+    },
+    "/api/account/2fa/enable" : {
+      "post" : {
+        "operationId" : "enable",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TwoFactorCodeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RecoveryCodesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "account-controller" ]
+      }
+    },
+    "/api/account/2fa/setup" : {
+      "post" : {
+        "operationId" : "setup",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TwoFactorSetupResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "account-controller" ]
+      }
+    },
     "/api/admin/{slug}/allergens" : {
       "get" : {
         "operationId" : "list_4",
@@ -2354,6 +2547,34 @@
         "tags" : [ "auth-controller" ]
       }
     },
+    "/api/auth/login/2fa" : {
+      "post" : {
+        "operationId" : "loginTwoFactor",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TwoFactorLoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LoginResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "auth-controller" ]
+      }
+    },
     "/api/auth/reset-password" : {
       "post" : {
         "operationId" : "resetPassword",
@@ -3043,6 +3264,26 @@
               }
             },
             "description" : "OK"
+          }
+        },
+        "tags" : [ "super-admin-user-controller" ]
+      }
+    },
+    "/api/superadmin/users/{userId}/two-factor/reset" : {
+      "post" : {
+        "operationId" : "resetTwoFactor",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
           }
         },
         "tags" : [ "super-admin-user-controller" ]

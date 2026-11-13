@@ -97,16 +97,21 @@ Anahtar üretme: `ssh-keygen -t ed25519 -f deploy_key -N ""`; **açık** anahtar
 ## 6. Yedekleme (mutlaka kurun)
 
 ```bash
-# deploy kullanıcısının crontab'ına (crontab -e)
-30 3 * * *  BACKUP_DIR=/var/backups/navigastro /opt/navigastro/NaviGastro-Backend/deploy/backup.sh >> /var/log/navigastro-backup.log 2>&1
-0 4 * * 0   BACKUP_DIR=/var/backups/navigastro /opt/navigastro/NaviGastro-Backend/deploy/verify-backup.sh >> /var/log/navigastro-backup.log 2>&1
+sudo mkdir -p /var/backups/navigastro && sudo chown deploy /var/backups/navigastro
+cd /opt/navigastro/NaviGastro-Backend/deploy
+# Bildirim almak için ntfy.sh/<gizli-bir-ad> gibi bir adres verin (telefona ntfy uygulamasını kurup aynı adı dinleyin); vermezseniz atlayın
+ALERT_WEBHOOK_URL=https://ntfy.sh/navigastro-gizli-bir-ad ./install-cron.sh
 ```
 
-İlki her gece yedek alır (alınan yedeğin bütünlüğünü de kontrol eder). İkincisi her pazar en yeni yedeği geçici bir veritabanına
-geri yükleyip tablo satır sayılarını canlıyla karşılaştırır: **geri yüklenemeyen bir yedeği** felaket günü değil, bu kontrolde fark edersiniz.
-Çıktıda `TAMAM` görmelisiniz; `HATA` varsa yedek bozuktur.
+Tek komut üç iş kurar (tekrar çalıştırmak güvenlidir; `./install-cron.sh --show` yazacaklarını gösterir, `--remove` kaldırır):
 
-Önce klasörü açın: `sudo mkdir -p /var/backups/navigastro && sudo chown deploy /var/backups/navigastro`.
+- **Her gece 03:30 yedek** (`backup.sh`): veritabanı + görseller, alınan yedeğin bütünlüğü de kontrol edilir. **Yedekler en fazla 14 gün tutulur**
+  (`KEEP_DAYS`, daha eskisi silinir); disk sonsuza kadar dolmaz.
+- **Her pazar geri yükleme denemesi** (`verify-backup.sh`): en yeni yedeği geçici bir veritabanına yükleyip satır sayılarını canlıyla
+  karşılaştırır. **Geri yüklenemeyen bir yedeği** felaket günü değil bu kontrolde fark edersiniz. Çıktıda `TAMAM` görmelisiniz; `HATA` bozuktur.
+- **Her 5 dakikada nöbetçi** (`watchdog.sh`): site ya da backend yanıt vermiyorsa, disk %85'i aşarsa ya da son yedek 30 saatten eskiyse
+  bildirim gönderir. Aynı sorun için saatte bir hatırlatır, düzelince "Düzeldi" der. Kayıt: `/var/log/navigastro-cron.log`.
+
 Yedekler aynı sunucuda durduğu için sunucu giderse onlar da gider: klasörü **başka bir yere** (başka bir makine, nesne depolama)
 düzenli kopyalayın.
 

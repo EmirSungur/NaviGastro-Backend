@@ -43,10 +43,39 @@ public class JwtService {
                 .compact();
     }
 
+    private static final String PURPOSE_CLAIM = "purpose";
+    private static final String TWO_FACTOR_PURPOSE = "2fa";
+    private static final long CHALLENGE_MINUTES = 5;
+
+    /** Parola doğrulandı, 2. adım bekleniyor: kısa ömürlü, yalnızca /api/auth/login/2fa'da kabul edilen anahtar. */
+    public String generateTwoFactorChallenge(UUID userId) {
+        Instant now = Instant.now();
+        return Jwts.builder()
+                .subject(userId.toString())
+                .claim(PURPOSE_CLAIM, TWO_FACTOR_PURPOSE)
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(now.plus(CHALLENGE_MINUTES, ChronoUnit.MINUTES)))
+                .signWith(key)
+                .compact();
+    }
+
+    /** Geçersiz/süresi dolmuş ya da oturum anahtarı olan token için JwtException/IllegalArgumentException fırlatır. */
+    public UUID parseTwoFactorChallenge(String token) {
+        Claims claims = Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
+        if (!TWO_FACTOR_PURPOSE.equals(claims.get(PURPOSE_CLAIM, String.class))) {
+            throw new IllegalArgumentException("2FA doğrulama anahtarı değil");
+        }
+        return UUID.fromString(claims.getSubject());
+    }
+
     public AuthenticatedUser parse(String token) {
         Claims claims =
                 Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
 
+        // 2FA doğrulama anahtarı oturum olarak kabul edilmez
+        if (claims.get(PURPOSE_CLAIM) != null) {
+            throw new IllegalArgumentException("Oturum anahtarı değil");
+        }
         UUID userId = UUID.fromString(claims.getSubject());
         // Rol talebi olmayan eski token: en dar yetki (restoran yöneticisi).
         UserRole role = UserRole.RESTAURANT_ADMIN;

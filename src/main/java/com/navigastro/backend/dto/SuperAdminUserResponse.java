@@ -16,4 +16,5 @@ public record SuperAdminUserResponse(
         Instant createdAt,
         @Nullable Instant lastLoginAt,
         boolean defaultPassword,
+        boolean twoFactorEnabled,
         List<RestaurantSummary> restaurants) {}

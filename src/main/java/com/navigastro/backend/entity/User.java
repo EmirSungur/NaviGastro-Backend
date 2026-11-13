@@ -52,6 +52,21 @@ public class User {
     @Column(name = "password_changed_at")
     private Instant passwordChangedAt;
 
+    /** AES-GCM ile şifreli TOTP anahtarı; totpEnabled false iken kurulum onay bekliyor demektir. */
+    @Column(name = "totp_secret")
+    private String totpSecret;
+
+    @Column(name = "totp_enabled", nullable = false)
+    private boolean totpEnabled = false;
+
+    /** Kullanılmamış kurtarma kodlarının SHA-256 özetleri. */
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.JSON)
+    @Column(name = "totp_recovery_codes", nullable = false)
+    private java.util.List<String> totpRecoveryCodes = new java.util.ArrayList<>();
+
+    @Column(name = "totp_last_step")
+    private Long totpLastStep;
+
     @PrePersist
     void prePersist() {
         if (createdAt == null) {

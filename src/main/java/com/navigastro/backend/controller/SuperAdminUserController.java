@@ -50,6 +50,7 @@ import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBo
 public class SuperAdminUserController {
 
     private final SuperAdminUserService superAdminUserService;
+    private final com.navigastro.backend.service.TwoFactorService twoFactorService;
     private final SuperAdminRestaurantService superAdminRestaurantService;
     private final SuperAdminStatsService superAdminStatsService;
     private final SuperAdminOnboardingService superAdminOnboardingService;
@@ -105,6 +106,13 @@ public class SuperAdminUserController {
     public SuperAdminUserResponse setUserActive(
             Authentication authentication, @PathVariable UUID userId, @RequestBody SuperAdminActiveRequest request) {
         return superAdminUserService.setActive(CurrentUser.id(authentication), userId, request.active());
+    }
+
+    /** Telefonunu ve kurtarma kodlarını kaybeden kullanıcının iki aşamalı doğrulamasını kapatır. */
+    @PostMapping("/users/{userId}/two-factor/reset")
+    @org.springframework.web.bind.annotation.ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
+    public void resetTwoFactor(@PathVariable UUID userId) {
+        twoFactorService.reset(userId);
     }
 
     @DeleteMapping("/users/{userId}")

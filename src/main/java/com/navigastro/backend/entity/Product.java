@@ -15,6 +15,7 @@ import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -62,6 +63,18 @@ public class Product {
 
     @Column(name = "discount_price", precision = 10, scale = 2)
     private BigDecimal discountPrice;
+
+    @Column(name = "is_sold_out", nullable = false)
+    private Boolean isSoldOut = false;
+
+    @Column(name = "timed_price", precision = 10, scale = 2)
+    private BigDecimal timedPrice;
+
+    @Column(name = "timed_start")
+    private LocalTime timedStart;
+
+    @Column(name = "timed_end")
+    private LocalTime timedEnd;
 
     @Column(name = "image_url")
     private String imageUrl;

@@ -42,6 +42,9 @@ navigastro:
     username: ${MAIL_USERNAME:}
     password: ${MAIL_PASSWORD:}
     from: ${MAIL_FROM:}
+  totp:
+    # 2FA gizli anahtarlarını veritabanında şifreleyen anahtar (en az 32 karakter); değişirse mevcut 2FA kurulumları çözülemez.
+    encryption-key: ${TOTP_ENCRYPTION_KEY}
   jwt:
     expiration-minutes: ${JWT_EXPIRATION_MINUTES:720}
   # Backend'in uyguladığı ve GET /api/config ile frontend'in öğrendiği sınırlar.
