@@ -10,7 +10,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Set;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -20,7 +19,9 @@ import org.springframework.web.multipart.MultipartFile;
 @Service
 public class FileStorageService {
 
-    private static final Set<String> ALLOWED_CONTEXTS = Set.of("products", "categories", "logo", "cover", "bg", "staff");
+    /** Bağlam -> kaydedilecek en uzun kenar (px): ekranda bundan büyük gösterilmez, yüklenen görsel bu boyuta indirilir. */
+    private static final Map<String, Integer> MAX_SIDE =
+            Map.of("products", 1200, "categories", 1000, "logo", 512, "cover", 1600, "bg", 1600, "staff", 800);
     private static final String URL_MARKER = "/uploads/";
 
     private final Path root;
@@ -33,7 +34,7 @@ public class FileStorageService {
     }
 
     public String store(UUID restaurantId, String context, MultipartFile file) {
-        if (!ALLOWED_CONTEXTS.contains(context)) {
+        if (!MAX_SIDE.containsKey(context)) {
             throw new BadRequestException(ErrorCode.UPLOAD_INVALID_CONTEXT, "Geçersiz yükleme bağlamı: " + context);
         }
         if (file.isEmpty()) {
@@ -53,9 +54,15 @@ public class FileStorageService {
             throw new BadRequestException(ErrorCode.UPLOAD_INVALID_PATH, "Geçersiz dosya yolu");
         }
 
+        byte[] jpeg;
+        try {
+            jpeg = ImageProcessor.resizeToJpeg(file.getBytes(), MAX_SIDE.get(context));
+        } catch (IOException | RuntimeException e) {
+            throw new BadRequestException(ErrorCode.UPLOAD_NOT_IMAGE, "Dosya geçerli bir görsel değil");
+        }
         try {
             Files.createDirectories(target.getParent());
-            file.transferTo(target);
+            Files.write(target, jpeg);
         } catch (IOException e) {
             throw new RuntimeException("Dosya kaydedilemedi", e);
         }

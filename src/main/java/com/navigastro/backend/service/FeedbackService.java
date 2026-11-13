@@ -32,7 +32,7 @@ public class FeedbackService {
     private final RestaurantRepository restaurantRepository;
     private final SettingsRepository settingsRepository;
     private final StaffMemberRepository staffRepository;
-    private final FeedbackMailService mailService;
+    private final MailService mailService;
     private final FeedbackRateLimiter rateLimiter;
 
     public void submit(String slug, String token, String clientId, FeedbackRequest request) {

@@ -15,6 +15,7 @@ spring:
       imageBaseUrl: ${IMAGE_BASE_URL}
 
 navigastro:
+  frontend-url: ${FRONTEND_URL}
   jwt:
     secret: ${JWT_SECRET}
   cors:

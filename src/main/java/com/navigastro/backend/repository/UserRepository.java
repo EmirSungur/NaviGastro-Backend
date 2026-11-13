@@ -23,8 +23,9 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     boolean existsByUsername(String username);
 
-    boolean existsByIdAndActiveTrue(UUID id);
-
+    /** Hesap aktif mi ve anahtar şifre son değiştirildikten sonra mı verilmiş? */
+    @Query("select count(u) > 0 from User u where u.id = :id and u.active = true and (u.passwordChangedAt is null or u.passwordChangedAt <= :issuedAt)")
+    boolean isSessionValid(@Param("id") UUID id, @Param("issuedAt") java.time.Instant issuedAt);
 
     long countByActiveTrue();
 

@@ -48,6 +48,10 @@ public class User {
     @Column(name = "last_login_at")
     private Instant lastLoginAt;
 
+    /** Bu andan önce verilmiş oturum anahtarları (JWT) geçersizdir; şifre değişince güncellenir. */
+    @Column(name = "password_changed_at")
+    private Instant passwordChangedAt;
+
     @PrePersist
     void prePersist() {
         if (createdAt == null) {

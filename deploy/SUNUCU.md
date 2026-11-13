@@ -97,9 +97,14 @@ Anahtar üretme: `ssh-keygen -t ed25519 -f deploy_key -N ""`; **açık** anahtar
 ## 6. Yedekleme (mutlaka kurun)
 
 ```bash
-# deploy kullanıcısının crontab'ına (crontab -e): her gece 03:30
-30 3 * * * BACKUP_DIR=/var/backups/navigastro /opt/navigastro/NaviGastro-Backend/deploy/backup.sh >> /var/log/navigastro-backup.log 2>&1
+# deploy kullanıcısının crontab'ına (crontab -e)
+30 3 * * *  BACKUP_DIR=/var/backups/navigastro /opt/navigastro/NaviGastro-Backend/deploy/backup.sh >> /var/log/navigastro-backup.log 2>&1
+0 4 * * 0   BACKUP_DIR=/var/backups/navigastro /opt/navigastro/NaviGastro-Backend/deploy/verify-backup.sh >> /var/log/navigastro-backup.log 2>&1
 ```
+
+İlki her gece yedek alır (alınan yedeğin bütünlüğünü de kontrol eder). İkincisi her pazar en yeni yedeği geçici bir veritabanına
+geri yükleyip tablo satır sayılarını canlıyla karşılaştırır: **geri yüklenemeyen bir yedeği** felaket günü değil, bu kontrolde fark edersiniz.
+Çıktıda `TAMAM` görmelisiniz; `HATA` varsa yedek bozuktur.
 
 Önce klasörü açın: `sudo mkdir -p /var/backups/navigastro && sudo chown deploy /var/backups/navigastro`.
 Yedekler aynı sunucuda durduğu için sunucu giderse onlar da gider: klasörü **başka bir yere** (başka bir makine, nesne depolama)
@@ -109,9 +114,11 @@ düzenli kopyalayın.
 
 ```bash
 cd /opt/navigastro/NaviGastro-Backend/deploy
-gunzip -c /var/backups/navigastro/db-YYYY-MM-DD-HHMM.sql.gz | \
-  docker compose -f docker-compose.prod.yml --env-file .env.prod exec -T db psql -U <DB_USERNAME> <DB_NAME>
+./restore.sh /var/backups/navigastro/db-YYYY-MM-DD-HHMM.sql.gz /var/backups/navigastro/uploads-YYYY-MM-DD-HHMM.tar.gz
 ```
+
+Betik onay ister ("evet" yazın), backend/frontend'i durdurur, veritabanını ve görselleri yedekle değiştirir, servisleri yeniden
+başlatır. Yalnızca veritabanını yüklemek için görsel dosyasını vermeyin. Canlıya dokunmadan denemek için: `--db deneme_adi`.
 
 ## 7. Sorun giderme
 
