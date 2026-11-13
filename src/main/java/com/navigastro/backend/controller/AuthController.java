@@ -29,6 +29,12 @@ public class AuthController {
         return authService.login(request);
     }
 
+    /** 2FA açık hesapta giriş ikinci adımı. */
+    @PostMapping("/login/2fa")
+    public LoginResponse loginTwoFactor(@Valid @RequestBody com.navigastro.backend.dto.TwoFactorLoginRequest request) {
+        return authService.loginWithTwoFactor(request.challenge(), request.code());
+    }
+
     /** Hesabın var olup olmadığı yanıttan anlaşılmaz: her durumda 204. */
     @PostMapping("/forgot-password")
     @ResponseStatus(HttpStatus.NO_CONTENT)

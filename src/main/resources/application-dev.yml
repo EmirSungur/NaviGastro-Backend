@@ -11,6 +11,8 @@ spring:
       imageBaseUrl: ${IMAGE_BASE_URL:http://localhost:8080}
 
 navigastro:
+  totp:
+    encryption-key: ${TOTP_ENCRYPTION_KEY:dev-only-totp-key-change-me-before-production-0123456789}
   jwt:
     secret: ${JWT_SECRET:dev-only-secret-change-me-before-production-01234567890123456789}
   cors:

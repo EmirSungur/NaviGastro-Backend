@@ -10,6 +10,8 @@ spring:
       imageBaseUrl: http://localhost:8080
 
 navigastro:
+  totp:
+    encryption-key: test-only-totp-key-0123456789012345678901234567890123
   jwt:
     secret: test-only-secret-0123456789012345678901234567890123456789
   cors:

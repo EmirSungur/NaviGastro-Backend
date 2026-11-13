@@ -36,7 +36,7 @@ cp .env.prod.example .env.prod      # değerleri doldur, git'e ekleme
 docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
 ```
 
-- **Varsayılan yok:** `DB_*`, `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`, `IMAGE_BASE_URL`, `NEXT_PUBLIC_API_URL` eksikse
+- **Varsayılan yok:** `DB_*`, `JWT_SECRET`, `TOTP_ENCRYPTION_KEY`, `CORS_ALLOWED_ORIGINS`, `IMAGE_BASE_URL`, `NEXT_PUBLIC_API_URL` eksikse
   ne compose ne de backend başlar. Geliştirme değerleriyle yanlışlıkla canlıya çıkılamaz.
 - **Hazır hesaplar kapatılır:** Backend her açılışta `testadmin` ve `superadmin` hesaplarını (şifreleri hâlâ varsayılansa)
   devre dışı bırakır. İlk kurulumda `BOOTSTRAP_ADMIN_EMAIL` ve `BOOTSTRAP_ADMIN_PASSWORD` ile gerçek süper admin

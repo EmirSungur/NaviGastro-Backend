@@ -8,6 +8,7 @@ import com.navigastro.backend.entity.User;
 import com.navigastro.backend.exception.TooManyRequestsException;
 import com.navigastro.backend.repository.UserRepository;
 import com.navigastro.backend.security.JwtService;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -21,6 +22,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final LoginAttemptService loginAttemptService;
+    private final TwoFactorService twoFactorService;
 
     @org.springframework.transaction.annotation.Transactional
     public LoginResponse login(LoginRequest request) {
@@ -43,11 +45,41 @@ public class AuthService {
         }
 
         loginAttemptService.recordSuccess(identifier);
+        // 2FA açıksa oturum anahtarı henüz verilmez: parola doğrulandı, ikinci adım (kod) beklenir.
+        if (user.isTotpEnabled()) {
+            return LoginResponse.challenge(jwtService.generateTwoFactorChallenge(user.getId()));
+        }
+        return completeLogin(user);
+    }
+
+    /** Parola sonrası ikinci adım: authenticator kodu ya da kurtarma kodu. */
+    @org.springframework.transaction.annotation.Transactional
+    public LoginResponse loginWithTwoFactor(String challenge, String code) {
+        UUID userId;
+        try {
+            userId = jwtService.parseTwoFactorChallenge(challenge);
+        } catch (io.jsonwebtoken.JwtException | IllegalArgumentException e) {
+            throw new UnauthorizedException(ErrorCode.TWO_FACTOR_CHALLENGE_INVALID, "Doğrulama süresi doldu, lütfen yeniden giriş yapın");
+        }
+        User user = userRepository
+                .findById(userId)
+                .filter(u -> u.isActive() && u.isTotpEnabled())
+                .orElseThrow(() -> new UnauthorizedException(ErrorCode.TWO_FACTOR_CHALLENGE_INVALID, "Doğrulama süresi doldu, lütfen yeniden giriş yapın"));
+        if (!twoFactorService.verifyLogin(user, code)) {
+            throw new UnauthorizedException(ErrorCode.TWO_FACTOR_INVALID, "Doğrulama kodu hatalı");
+        }
+        return completeLogin(user);
+    }
+
+    private LoginResponse completeLogin(User user) {
         user.setLastLoginAt(java.time.Instant.now());
         userRepository.save(user);
-        String token = jwtService.generateToken(user.getId(), user.getRole());
-        return new LoginResponse(
-                token, user.getId(), user.getEmail(), user.getRole(), jwtService.expirationSeconds());
+        return LoginResponse.session(
+                jwtService.generateToken(user.getId(), user.getRole()),
+                user.getId(),
+                user.getEmail(),
+                user.getRole(),
+                jwtService.expirationSeconds());
     }
 
     private UnauthorizedException failed(String identifier) {

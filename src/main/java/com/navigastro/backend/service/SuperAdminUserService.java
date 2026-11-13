@@ -327,6 +327,7 @@ public class SuperAdminUserService {
                 user.getCreatedAt(),
                 user.getLastLoginAt(),
                 usesDefaultPassword(user),
+                user.isTotpEnabled(),
                 restaurants);
     }
 }

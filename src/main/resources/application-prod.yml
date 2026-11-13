@@ -16,6 +16,8 @@ spring:
 
 navigastro:
   frontend-url: ${FRONTEND_URL}
+  totp:
+    encryption-key: ${TOTP_ENCRYPTION_KEY}
   jwt:
     secret: ${JWT_SECRET}
   cors:

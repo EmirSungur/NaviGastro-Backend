@@ -99,6 +99,8 @@ public class ProductService {
         product.setIngredients(r.ingredients());
         product.setPrice(r.price());
         product.setDiscountPrice(r.discountPrice());
+        if (r.isSoldOut() != null) product.setIsSoldOut(r.isSoldOut());
+        applyTimedPrice(product, r);
         product.setImageUrl(r.imageUrl());
         product.setGalleryUrls(r.galleryUrls() != null ? r.galleryUrls() : new ArrayList<>());
         product.setCalories(r.calories());
@@ -110,6 +112,40 @@ public class ProductService {
 
         product.setAllergens(resolveAllergens(restaurantId, r.allergenIds()));
         product.setTags(resolveTags(restaurantId, r.tagIds()));
+    }
+
+    /** Zamanlı fiyat: üç alan birlikte verilir; fiyat normal fiyattan düşük, başlangıç ve bitiş farklı olmalı (gece yarısını aşan aralık serbest). */
+    private void applyTimedPrice(Product product, ProductRequest r) {
+        boolean none = r.timedPrice() == null && isBlank(r.timedStart()) && isBlank(r.timedEnd());
+        if (none) {
+            product.setTimedPrice(null);
+            product.setTimedStart(null);
+            product.setTimedEnd(null);
+            return;
+        }
+        if (r.timedPrice() == null || isBlank(r.timedStart()) || isBlank(r.timedEnd())) {
+            throw new BadRequestException(ErrorCode.INVALID_TIMED_PRICE, "Zamanlı fiyat için fiyat, başlangıç ve bitiş saati birlikte verilmeli");
+        }
+        java.time.LocalTime start;
+        java.time.LocalTime end;
+        try {
+            start = java.time.LocalTime.parse(r.timedStart());
+            end = java.time.LocalTime.parse(r.timedEnd());
+        } catch (java.time.format.DateTimeParseException e) {
+            throw new BadRequestException(ErrorCode.INVALID_TIMED_PRICE, "Saat biçimi SS:DD olmalı");
+        }
+        if (start.equals(end)
+                || r.timedPrice().signum() < 0
+                || r.timedPrice().compareTo(r.price()) >= 0) {
+            throw new BadRequestException(ErrorCode.INVALID_TIMED_PRICE, "Zamanlı fiyat normal fiyattan düşük olmalı; başlangıç ve bitiş saati farklı olmalı");
+        }
+        product.setTimedPrice(r.timedPrice());
+        product.setTimedStart(start);
+        product.setTimedEnd(end);
+    }
+
+    private static boolean isBlank(String s) {
+        return s == null || s.isBlank();
     }
 
     private Set<Allergen> resolveAllergens(UUID restaurantId, List<UUID> allergenIds) {
