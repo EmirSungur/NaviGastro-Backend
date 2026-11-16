@@ -10,6 +10,7 @@ services:
     ports:
       # Yerel Postgres 5432'yi kullandığı için 5433; yalnızca localhost.
       - "127.0.0.1:${DB_PORT:-5433}:5432"
+    command: ["postgres", "-c", "log_min_duration_statement=500"]
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:

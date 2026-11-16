@@ -82,3 +82,10 @@ Backend'in API'si tek bir dosyada tanımlıdır: `NaviGastro-Backend/openapi/ope
 - **Yeni hata kodu** (`ErrorCode`) eklenirse frontend, çevirisi (`src/lib/api-error-text.ts` + `admin-i18n.tsx`) yazılana kadar derlenmez.
 - **Ortak sınırlar** (görsel boyutu, şifre uzunluğu) `application.yml`'de tek yerdedir; frontend bunları `GET /api/config` ile okur.
 - Canlıda (`prod` profili) `/v3/api-docs` kapalıdır.
+
+## Yük testi ve performans
+
+- **Yük testi:** `node deploy/load-test.mjs "<menü adresi>?t=<jeton>" 50 15` (ek paket gerekmez). Backend menü API'si ve frontend menü sayfası için kullanın; yalnızca kendi sisteminizi test edin. Mutlak rakamlar makineye ve o anki yüke göre değişir, karşılaştırmayı aynı oturumda yapın.
+- **Menü önbelleği:** backend herkese açık menüyü restoran başına `navigastro.menu-cache-ttl-seconds` (varsayılan 10) saniye bellekte tutar; admin değişiklikleri en geç bu sürede yansır. QR jetonu her istekte ayrıca doğrulanır.
+- **Yavaş sorgu logu:** Postgres, 500 ms'den uzun sorguları log'a yazar (`docker compose logs db`). Yönetilen veritabanında aynı ayar `log_min_duration_statement` ile sağlayıcı panelinden yapılır.
+- **JVM / bağlantı havuzu:** heap, konteyner belleğinin %70'i (prod'da backend için `mem_limit: 2g`); sanal thread açık; Hikari havuzu `DB_POOL_SIZE` (varsayılan 15). Sunucu sayısı arttıkça toplam bağlantı (sunucu sayısı x havuz) Postgres'in `max_connections` sınırının altında kalmalı.

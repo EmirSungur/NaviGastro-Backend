@@ -11,6 +11,8 @@ services:
       POSTGRES_DB: ${DB_NAME:-navigastro}
       POSTGRES_USER: ${DB_USERNAME:?DB_USERNAME gerekli}
       POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD gerekli}
+    # 500 ms'den uzun süren sorgular Postgres log'una yazılır (docker compose logs db).
+    command: ["postgres", "-c", "log_min_duration_statement=500"]
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -43,6 +45,8 @@ services:
       MAIL_USERNAME: ${MAIL_USERNAME:-}
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
       MAIL_FROM: ${MAIL_FROM:-}
+    # JVM heap'i bu sınırın %70'i olarak ayarlanır (Dockerfile); sunucuda başka servislere de yer kalır.
+    mem_limit: 2g
     volumes:
       - uploads:/app/uploads
     ports:

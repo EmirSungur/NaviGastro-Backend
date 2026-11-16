@@ -10,6 +10,7 @@ spring:
       imageBaseUrl: http://localhost:8080
 
 navigastro:
+  menu-cache-ttl-seconds: 0 # testler veriyi değiştirip hemen okur; önbellek MenuServiceCacheTests'te ayrıca sınanır
   totp:
     encryption-key: test-only-totp-key-0123456789012345678901234567890123
   jwt:
