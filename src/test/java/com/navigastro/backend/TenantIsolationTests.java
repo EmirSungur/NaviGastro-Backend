@@ -83,9 +83,9 @@ class TenantIsolationTests {
     private static final String ALLERGEN = "{\"name\":{\"tr\":\"Yalıtım Alerjeni\"}}";
 
     private static String product(String categoryId, String tagId, String allergenId) {
-        return "{\"name\":{\"tr\":\"Yalıtım Ürünü\"},\"price\":10.5,\"categoryId\":%s,\"tagIds\":[%s],\"allergenIds\":[%s]}"
+        return "{\"name\":{\"tr\":\"Yalıtım Ürünü\"},\"price\":10.5,\"categoryIds\":[%s],\"tagIds\":[%s],\"allergenIds\":[%s]}"
                 .formatted(
-                        categoryId == null ? "null" : "\"" + categoryId + "\"",
+                        categoryId == null ? "" : "\"" + categoryId + "\"",
                         tagId == null ? "" : "\"" + tagId + "\"",
                         allergenId == null ? "" : "\"" + allergenId + "\"");
     }
