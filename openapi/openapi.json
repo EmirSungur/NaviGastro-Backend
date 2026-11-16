@@ -170,7 +170,7 @@
         "type" : "object"
       },
       "ErrorCode" : {
-        "enum" : [ "ALLERGEN_NOT_FOUND", "CATEGORY_NOT_FOUND", "PRODUCT_NOT_FOUND", "TAG_NOT_FOUND", "RESTAURANT_NOT_FOUND", "USER_NOT_FOUND", "RESOURCE_NOT_FOUND", "SELECTED_USER_NOT_FOUND", "SELECTED_RESTAURANT_NOT_FOUND", "INVALID_CREDENTIALS", "TWO_FACTOR_INVALID", "TWO_FACTOR_CHALLENGE_INVALID", "TWO_FACTOR_NOT_SETUP", "TWO_FACTOR_ALREADY_ENABLED", "WRONG_PASSWORD", "ACCOUNT_DISABLED", "TOO_MANY_LOGIN_ATTEMPTS", "NOT_RESTAURANT_ADMIN", "UPLOAD_INVALID_CONTEXT", "UPLOAD_EMPTY", "UPLOAD_TOO_LARGE", "UPLOAD_NOT_IMAGE", "UPLOAD_INVALID_PATH", "INVALID_CATEGORY", "INVALID_ALLERGENS", "INVALID_TAGS", "INVALID_TIMED_PRICE", "QR_REGENERATE_LIMIT", "SLUG_TAKEN", "SLUG_INVALID", "SLUG_RESERVED", "STAFF_NOT_FOUND", "FEEDBACK_DISABLED", "FEEDBACK_INVALID_TOKEN", "FEEDBACK_STAFF_REQUIRED", "FEEDBACK_REASON_REQUIRED", "FEEDBACK_RATE_LIMITED", "FEEDBACK_SEND_FAILED", "FEEDBACK_EMAIL_REQUIRED", "FEEDBACK_EMAIL_INVALID", "FEEDBACK_REASON_INVALID", "DELETE_CONFIRM_MISMATCH", "PASSWORD_REQUIRED", "PASSWORD_TOO_SHORT", "PASSWORD_RESET_INVALID", "EMAIL_TAKEN", "USERNAME_TAKEN", "CANNOT_REMOVE_OWN_SUPER_ADMIN", "CANNOT_DISABLE_SELF", "CANNOT_DELETE_SELF", "LAST_SUPER_ADMIN_DEMOTE", "LAST_SUPER_ADMIN_DISABLE", "SUPER_ADMIN_NOT_DELETABLE", "VALIDATION_FAILED", "INTERNAL_ERROR" ],
+        "enum" : [ "ALLERGEN_NOT_FOUND", "CATEGORY_NOT_FOUND", "PRODUCT_NOT_FOUND", "TAG_NOT_FOUND", "RESTAURANT_NOT_FOUND", "USER_NOT_FOUND", "RESOURCE_NOT_FOUND", "SELECTED_USER_NOT_FOUND", "SELECTED_RESTAURANT_NOT_FOUND", "INVALID_CREDENTIALS", "TWO_FACTOR_INVALID", "TWO_FACTOR_CHALLENGE_INVALID", "TWO_FACTOR_NOT_SETUP", "TWO_FACTOR_ALREADY_ENABLED", "WRONG_PASSWORD", "ACCOUNT_DISABLED", "TOO_MANY_LOGIN_ATTEMPTS", "NOT_RESTAURANT_ADMIN", "UPLOAD_INVALID_CONTEXT", "UPLOAD_EMPTY", "UPLOAD_TOO_LARGE", "UPLOAD_NOT_IMAGE", "UPLOAD_INVALID_PATH", "INVALID_CATEGORY", "INVALID_ALLERGENS", "INVALID_TAGS", "INVALID_TIMED_PRICE", "QR_REGENERATE_LIMIT", "SLUG_TAKEN", "SLUG_INVALID", "SLUG_RESERVED", "STAFF_NOT_FOUND", "FEEDBACK_DISABLED", "FEEDBACK_INVALID_TOKEN", "FEEDBACK_STAFF_REQUIRED", "FEEDBACK_REASON_REQUIRED", "FEEDBACK_RATE_LIMITED", "FEEDBACK_SEND_FAILED", "FEEDBACK_EMAIL_REQUIRED", "FEEDBACK_EMAIL_INVALID", "FEEDBACK_REASON_INVALID", "DELETE_CONFIRM_MISMATCH", "PASSWORD_REQUIRED", "PASSWORD_TOO_SHORT", "PASSWORD_RESET_INVALID", "EMAIL_TAKEN", "USERNAME_TAKEN", "USERNAME_INVALID", "CANNOT_REMOVE_OWN_SUPER_ADMIN", "CANNOT_DISABLE_SELF", "CANNOT_DELETE_SELF", "LAST_SUPER_ADMIN_DEMOTE", "LAST_SUPER_ADMIN_DISABLE", "SUPER_ADMIN_NOT_DELETABLE", "VALIDATION_FAILED", "INTERNAL_ERROR" ],
         "type" : "string"
       },
       "ErrorResponse" : {
@@ -413,9 +413,12 @@
           "carbsG" : {
             "type" : [ "number", "null" ]
           },
-          "categoryId" : {
-            "format" : "uuid",
-            "type" : [ "string", "null" ]
+          "categoryIds" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : [ "array", "null" ]
           },
           "description" : {
             "additionalProperties" : {
@@ -503,9 +506,12 @@
           "carbsG" : {
             "type" : [ "number", "null" ]
           },
-          "categoryId" : {
-            "format" : "uuid",
-            "type" : [ "string", "null" ]
+          "categoryIds" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
           },
           "createdAt" : {
             "format" : "date-time",
@@ -585,7 +591,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "allergenIds", "calories", "carbsG", "categoryId", "createdAt", "description", "discountPrice", "fatG", "galleryUrls", "id", "imageUrl", "ingredients", "isActive", "isSoldOut", "name", "price", "proteinG", "sortOrder", "tagIds", "timedEnd", "timedPrice", "timedStart", "updatedAt" ],
+        "required" : [ "allergenIds", "calories", "carbsG", "categoryIds", "createdAt", "description", "discountPrice", "fatG", "galleryUrls", "id", "imageUrl", "ingredients", "isActive", "isSoldOut", "name", "price", "proteinG", "sortOrder", "tagIds", "timedEnd", "timedPrice", "timedStart", "updatedAt" ],
         "type" : "object"
       },
       "PublicMenuResponse" : {

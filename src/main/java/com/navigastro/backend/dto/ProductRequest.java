@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public record ProductRequest(
-        UUID categoryId,
+        List<UUID> categoryIds,
         @NotEmpty Map<String, String> name,
         Map<String, String> description,
         Map<String, String> ingredients,

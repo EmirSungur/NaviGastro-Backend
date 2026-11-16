@@ -24,6 +24,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
@@ -38,7 +39,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class SuperAdminUserService {
 
     private static final int MAX_PAGE_SIZE = 100;
-
+    /** V1__initial_schema.sql'deki users_username_format kısıtıyla aynı. */
+    private static final Pattern USERNAME_PATTERN = Pattern.compile("^[a-zA-Z0-9_.]{3,32}$");
 
     private final UserRepository userRepository;
     private final RestaurantRepository restaurantRepository;
@@ -309,12 +311,21 @@ public class SuperAdminUserService {
         return email.trim().toLowerCase();
     }
 
-    /** Boş kullanıcı adı null saklanır ("" unique kısıtını çakıştırır). */
+    /**
+     * Boş kullanıcı adı null saklanır ("" unique kısıtını çakıştırır). Geçersiz karakter veritabanı kısıtına
+     * (users_username_format) çarpıp 500 vermesin diye burada aynı kural uygulanır.
+     */
     private String normalizeUsername(String username) {
         if (username == null || username.isBlank()) {
             return null;
         }
-        return username.trim();
+        String trimmed = username.trim();
+        if (!USERNAME_PATTERN.matcher(trimmed).matches()) {
+            throw new BadRequestException(
+                    ErrorCode.USERNAME_INVALID,
+                    "Kullanıcı adı 3-32 karakter olmalı; yalnızca harf, rakam, alt çizgi ve nokta kullanılabilir.");
+        }
+        return trimmed;
     }
 
     private SuperAdminUserResponse toResponse(User user, List<RestaurantSummary> restaurants) {

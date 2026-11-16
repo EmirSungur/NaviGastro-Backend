@@ -2,6 +2,7 @@ package com.navigastro.backend.dto;
 
 import org.jspecify.annotations.Nullable;
 import com.navigastro.backend.entity.Allergen;
+import com.navigastro.backend.entity.Category;
 import com.navigastro.backend.entity.Product;
 import com.navigastro.backend.entity.Tag;
 import java.math.BigDecimal;
@@ -12,7 +13,7 @@ import java.util.UUID;
 
 public record ProductResponse(
         UUID id,
-        @Nullable UUID categoryId,
+        List<UUID> categoryIds,
         Map<String, String> name,
         @Nullable Map<String, String> description,
         @Nullable Map<String, String> ingredients,
@@ -38,7 +39,7 @@ public record ProductResponse(
     public static ProductResponse from(Product product) {
         return new ProductResponse(
                 product.getId(),
-                product.getCategory() != null ? product.getCategory().getId() : null,
+                product.getCategories().stream().map(Category::getId).toList(),
                 product.getName(),
                 product.getDescription(),
                 product.getIngredients(),

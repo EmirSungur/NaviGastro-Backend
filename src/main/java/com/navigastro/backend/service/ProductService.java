@@ -83,16 +83,7 @@ public class ProductService {
     }
 
     private void apply(Product product, UUID restaurantId, ProductRequest r) {
-        if (r.categoryId() != null) {
-            Category category = categoryRepository
-                    .findByIdAndRestaurantId(r.categoryId(), restaurantId)
-                    .orElseThrow(() -> new BadRequestException(
-                            ErrorCode.INVALID_CATEGORY,
-                            "Geçersiz kategori: başka bir restorana ait veya var olmayan bir kategori"));
-            product.setCategory(category);
-        } else {
-            product.setCategory(null);
-        }
+        product.setCategories(resolveCategories(restaurantId, r.categoryIds()));
 
         product.setName(r.name());
         product.setDescription(r.description());
@@ -146,6 +137,22 @@ public class ProductService {
 
     private static boolean isBlank(String s) {
         return s == null || s.isBlank();
+    }
+
+    private Set<Category> resolveCategories(UUID restaurantId, List<UUID> categoryIds) {
+        if (categoryIds == null || categoryIds.isEmpty()) {
+            return new LinkedHashSet<>();
+        }
+        Set<UUID> wanted = new LinkedHashSet<>(categoryIds);
+        List<Category> found = new ArrayList<>();
+        for (UUID id : wanted) {
+            found.add(categoryRepository
+                    .findByIdAndRestaurantId(id, restaurantId)
+                    .orElseThrow(() -> new BadRequestException(
+                            ErrorCode.INVALID_CATEGORY,
+                            "Geçersiz kategori: başka bir restorana ait veya var olmayan bir kategori")));
+        }
+        return new LinkedHashSet<>(found);
     }
 
     private Set<Allergen> resolveAllergens(UUID restaurantId, List<UUID> allergenIds) {

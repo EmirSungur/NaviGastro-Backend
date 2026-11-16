@@ -120,6 +120,29 @@ class SuperAdminPanelTests {
                 .andExpect(jsonPath("$.params.min").value(8));
     }
 
+    @Test
+    void invalidUsernameIsRejectedWithBadRequestNotServerError() throws Exception {
+        for (String bad : new String[] {"demo-gorsel", "ab", "bosluk var", "çğş_user", "x".repeat(33)}) {
+            mvc.perform(post("/api/superadmin/users")
+                            .header("Authorization", auth)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"email\":\"gecersiz@test.dev\",\"username\":\"%s\",\"password\":\"yeterince-uzun\",\"role\":\"RESTAURANT_ADMIN\",\"restaurantIds\":[]}"
+                                    .formatted(bad)))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("USERNAME_INVALID"));
+        }
+    }
+
+    @Test
+    void validUsernameWithDotAndUnderscoreIsAccepted() throws Exception {
+        mvc.perform(post("/api/superadmin/users")
+                        .header("Authorization", auth)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"gecerli@test.dev\",\"username\":\"Demo_User.1\",\"password\":\"yeterince-uzun\",\"role\":\"RESTAURANT_ADMIN\",\"restaurantIds\":[]}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value("Demo_User.1"));
+    }
+
     private String createRestaurant(String name, String slug) throws Exception {
         String res = mvc.perform(post("/api/superadmin/restaurants")
                         .header("Authorization", auth)
