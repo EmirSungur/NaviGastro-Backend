@@ -10,6 +10,17 @@ spring:
     # Kendi JWT doğrulamamız var; Spring'in varsayılan kullanıcı autoconfig'i kapalı.
     exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
 
+  # İstek başına sanal thread: veritabanı beklerken platform thread'i tutmaz, aynı kaynakla daha çok eşzamanlı istek taşır.
+  threads:
+    virtual:
+      enabled: true
+
+  datasource:
+    hikari:
+      # İki uygulama sunucusunda toplam 2 x 15 bağlantı, Postgres'in varsayılan 100 sınırının çok altında.
+      maximum-pool-size: ${DB_POOL_SIZE:15}
+      connection-timeout: 5000
+
   jpa:
     hibernate:
       ddl-auto: validate

@@ -1,82 +1,90 @@
 package com.navigastro.backend.service;
 
-import com.navigastro.backend.dto.AllergenResponse;
-import com.navigastro.backend.dto.CategoryResponse;
-import com.navigastro.backend.dto.ProductResponse;
 import com.navigastro.backend.dto.PublicMenuResponse;
-import com.navigastro.backend.dto.SettingsPublicResponse;
-import com.navigastro.backend.dto.StaffResponse;
-import com.navigastro.backend.dto.TagResponse;
-import com.navigastro.backend.entity.Restaurant;
-import com.navigastro.backend.entity.Settings;
-import com.navigastro.backend.repository.AllergenRepository;
-import com.navigastro.backend.repository.CategoryRepository;
-import com.navigastro.backend.repository.ProductRepository;
-import com.navigastro.backend.repository.RestaurantRepository;
-import com.navigastro.backend.repository.SettingsRepository;
-import com.navigastro.backend.repository.StaffMemberRepository;
-import com.navigastro.backend.repository.TagRepository;
-import lombok.RequiredArgsConstructor;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.ReentrantLock;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Herkese açık menü. Okuma yükü yazmadan çok fazla olduğu için restoran başına menü verisi kısa süre
+ * (navigastro.menu-cache-ttl-seconds) bellekte tutulur; süre dolunca bir sonraki istek yeniler. Böylece değişiklikler
+ * çok sunuculu kurulumda da en geç bu süre içinde yansır. 0 verilirse önbellek kapalıdır.
+ * QR jetonu önbellekten bağımsız olarak her istekte doğrulanır.
+ */
 @Service
-@RequiredArgsConstructor
 public class MenuService {
 
-    private final RestaurantRepository restaurantRepository;
-    private final SettingsRepository settingsRepository;
-    private final CategoryRepository categoryRepository;
-    private final ProductRepository productRepository;
-    private final AllergenRepository allergenRepository;
-    private final TagRepository tagRepository;
-    private final StaffMemberRepository staffRepository;
+    private record Entry(MenuSnapshotLoader.Snapshot snapshot, long loadedAtNanos) {}
 
-    @Transactional(readOnly = true)
+    private static final int LOCK_STRIPES = 16;
+
+    private final MenuSnapshotLoader loader;
+    private final long ttlNanos;
+    /** Yalnızca var olan restoranlar girer (anahtar sayısı restoran sayısıyla sınırlı). */
+    private final Map<String, Entry> cache = new ConcurrentHashMap<>();
+    /**
+     * Yenileme sırasında aynı restoran için tek veritabanı okuması yapılır. synchronized/compute yerine ReentrantLock:
+     * sanal thread'ler veritabanını beklerken taşıyıcı thread'i kilitlemez. Sabit sayıda kilit, rastgele adreslerle şişmez.
+     */
+    private final ReentrantLock[] locks = new ReentrantLock[LOCK_STRIPES];
+
+    public MenuService(
+            MenuSnapshotLoader loader, @Value("${navigastro.menu-cache-ttl-seconds:10}") long ttlSeconds) {
+        this.loader = loader;
+        this.ttlNanos = Math.max(0, ttlSeconds) * 1_000_000_000L;
+        for (int i = 0; i < LOCK_STRIPES; i++) {
+            locks[i] = new ReentrantLock();
+        }
+    }
+
     public PublicMenuResponse getPublicMenu(String slug, String token) {
-        Restaurant restaurant = restaurantRepository.findBySlug(slug).orElse(null);
-        if (restaurant == null) {
+        Optional<MenuSnapshotLoader.Snapshot> found = snapshot(slug);
+        if (found.isEmpty()) {
             return PublicMenuResponse.failure("not_found");
         }
-
-        if (!restaurant.isActive()) {
+        MenuSnapshotLoader.Snapshot snapshot = found.get();
+        if (!snapshot.active()) {
             return PublicMenuResponse.failure("inactive");
         }
-
-        Settings settings = settingsRepository.findByRestaurantId(restaurant.getId()).orElse(null);
-        String qrToken = settings != null ? settings.getQrToken() : null;
-
-        if (qrToken != null && !qrToken.equals(token)) {
+        if (snapshot.qrToken() != null && !snapshot.qrToken().equals(token)) {
             return PublicMenuResponse.failure("invalid_token");
         }
+        return snapshot.menu();
+    }
 
-        SettingsPublicResponse settingsResponse = settings != null ? SettingsPublicResponse.from(settings) : null;
+    private Optional<MenuSnapshotLoader.Snapshot> snapshot(String slug) {
+        if (ttlNanos == 0) {
+            return loader.load(slug);
+        }
+        Entry cached = fresh(slug);
+        if (cached != null) {
+            return Optional.of(cached.snapshot());
+        }
+        ReentrantLock lock = locks[Math.floorMod(slug.hashCode(), LOCK_STRIPES)];
+        lock.lock();
+        try {
+            // Kilidi beklerken başka istek yenilemiş olabilir.
+            cached = fresh(slug);
+            if (cached != null) {
+                return Optional.of(cached.snapshot());
+            }
+            Optional<MenuSnapshotLoader.Snapshot> loaded = loader.load(slug);
+            if (loaded.isPresent()) {
+                cache.put(slug, new Entry(loaded.get(), System.nanoTime()));
+            } else {
+                cache.remove(slug);
+            }
+            return loaded;
+        } finally {
+            lock.unlock();
+        }
+    }
 
-        var categories = categoryRepository
-                .findByRestaurantIdAndIsActiveTrueOrderBySortOrderAsc(restaurant.getId()).stream()
-                .map(CategoryResponse::from)
-                .toList();
-
-        var products = productRepository
-                .findByRestaurantIdAndIsActiveTrueOrderBySortOrderAsc(restaurant.getId()).stream()
-                .map(ProductResponse::from)
-                .toList();
-
-        var allergens = allergenRepository.findByRestaurantIdOrderBySortOrderAsc(restaurant.getId()).stream()
-                .map(AllergenResponse::from)
-                .toList();
-
-        var tags = tagRepository.findByRestaurantIdOrderBySortOrderAsc(restaurant.getId()).stream()
-                .map(TagResponse::from)
-                .toList();
-
-        // Personel yalnızca e-posta modu açıkken.
-        var staff = settings != null && Boolean.TRUE.equals(settings.getFeedbackByEmail())
-                ? staffRepository.findByRestaurantIdOrderBySortOrderAsc(restaurant.getId()).stream()
-                        .map(StaffResponse::from)
-                        .toList()
-                : java.util.List.<StaffResponse>of();
-
-        return new PublicMenuResponse(true, null, settingsResponse, categories, products, allergens, tags, staff);
+    private Entry fresh(String slug) {
+        Entry entry = cache.get(slug);
+        return entry != null && System.nanoTime() - entry.loadedAtNanos() < ttlNanos ? entry : null;
     }
 }
