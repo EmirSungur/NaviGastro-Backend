@@ -50,6 +50,10 @@ public class Product {
             inverseJoinColumns = @JoinColumn(name = "category_id"))
     private Set<Category> categories = new LinkedHashSet<>();
 
+    /** Ana kategori (categories içinden biri). Fiyat yalnızca burada düzenlenir; boşsa yanıtta ilk kategori ana sayılır. */
+    @Column(name = "primary_category_id")
+    private UUID primaryCategoryId;
+
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(nullable = false)
     private Map<String, String> name = new LinkedHashMap<>();

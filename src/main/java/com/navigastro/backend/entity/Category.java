@@ -47,6 +47,9 @@ public class Category {
     @Column(name = "is_wide", nullable = false)
     private Boolean isWide = false;
 
+    @Column(name = "auto_image", nullable = false)
+    private Boolean autoImage = false;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 

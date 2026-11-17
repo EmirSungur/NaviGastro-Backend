@@ -83,7 +83,9 @@ public class ProductService {
     }
 
     private void apply(Product product, UUID restaurantId, ProductRequest r) {
-        product.setCategories(resolveCategories(restaurantId, r.categoryIds()));
+        Set<Category> categories = resolveCategories(restaurantId, r.categoryIds());
+        product.setCategories(categories);
+        product.setPrimaryCategoryId(resolvePrimary(categories, r.primaryCategoryId()));
 
         product.setName(r.name());
         product.setDescription(r.description());
@@ -137,6 +139,22 @@ public class ProductService {
 
     private static boolean isBlank(String s) {
         return s == null || s.isBlank();
+    }
+
+    /** Ana kategori seçili kategorilerden biri olmalı; verilmezse istekteki ilk kategori ana olur; kategori yoksa ana da yoktur. */
+    private static UUID resolvePrimary(Set<Category> categories, UUID requested) {
+        if (categories.isEmpty()) {
+            return null;
+        }
+        if (requested == null) {
+            return categories.iterator().next().getId();
+        }
+        boolean inList = categories.stream().anyMatch(c -> c.getId().equals(requested));
+        if (!inList) {
+            throw new BadRequestException(
+                    ErrorCode.INVALID_CATEGORY, "Ana kategori, ürünün seçili kategorilerinden biri olmalı");
+        }
+        return requested;
     }
 
     private Set<Category> resolveCategories(UUID restaurantId, List<UUID> categoryIds) {

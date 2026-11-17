@@ -13,6 +13,7 @@ public record CategoryResponse(
         int sortOrder,
         boolean isActive,
         boolean isWide,
+        boolean autoImage,
         Instant createdAt) {
 
     public static CategoryResponse from(Category category) {
@@ -23,6 +24,7 @@ public record CategoryResponse(
                 category.getSortOrder(),
                 category.getIsActive(),
                 category.getIsWide(),
+                Boolean.TRUE.equals(category.getAutoImage()),
                 category.getCreatedAt());
     }
 }
