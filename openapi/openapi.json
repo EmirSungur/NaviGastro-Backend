@@ -102,6 +102,9 @@
       },
       "CategoryRequest" : {
         "properties" : {
+          "autoImage" : {
+            "type" : [ "boolean", "null" ]
+          },
           "imageUrl" : {
             "type" : [ "string", "null" ]
           },
@@ -128,6 +131,9 @@
       },
       "CategoryResponse" : {
         "properties" : {
+          "autoImage" : {
+            "type" : "boolean"
+          },
           "createdAt" : {
             "format" : "date-time",
             "type" : "string"
@@ -156,7 +162,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "createdAt", "id", "imageUrl", "isActive", "isWide", "name", "sortOrder" ],
+        "required" : [ "autoImage", "createdAt", "id", "imageUrl", "isActive", "isWide", "name", "sortOrder" ],
         "type" : "object"
       },
       "DeleteUploadRequest" : {
@@ -463,6 +469,10 @@
           "price" : {
             "type" : "number"
           },
+          "primaryCategoryId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
           "proteinG" : {
             "type" : [ "number", "null" ]
           },
@@ -563,6 +573,10 @@
           "price" : {
             "type" : "number"
           },
+          "primaryCategoryId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
           "proteinG" : {
             "type" : [ "number", "null" ]
           },
@@ -591,7 +605,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "allergenIds", "calories", "carbsG", "categoryIds", "createdAt", "description", "discountPrice", "fatG", "galleryUrls", "id", "imageUrl", "ingredients", "isActive", "isSoldOut", "name", "price", "proteinG", "sortOrder", "tagIds", "timedEnd", "timedPrice", "timedStart", "updatedAt" ],
+        "required" : [ "allergenIds", "calories", "carbsG", "categoryIds", "createdAt", "description", "discountPrice", "fatG", "galleryUrls", "id", "imageUrl", "ingredients", "isActive", "isSoldOut", "name", "price", "primaryCategoryId", "proteinG", "sortOrder", "tagIds", "timedEnd", "timedPrice", "timedStart", "updatedAt" ],
         "type" : "object"
       },
       "PublicMenuResponse" : {

@@ -92,6 +92,55 @@ class ProductMultiCategoryTests {
                 .andExpect(jsonPath("$.categoryIds.length()").value(0));
     }
 
+    private String bodyWithPrimary(String categoryIdsJson, String primaryId) {
+        return "{\"name\":{\"tr\":\"Köfte\"},\"price\":120,\"categoryIds\":" + categoryIdsJson
+                + ",\"primaryCategoryId\":" + (primaryId == null ? "null" : "\"" + primaryId + "\"") + "}";
+    }
+
+    @Test
+    void primaryCategoryDefaultsToFirstAndCanBeChosen() throws Exception {
+        String a = createCategory("Ana Yemek");
+        String b = createCategory("Kampanya");
+
+        // verilmezse istekteki ilk kategori ana olur
+        String res = mvc.perform(post(BASE + "/products")
+                        .header("Authorization", "Bearer " + admin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(bodyWithPrimary("[\"" + a + "\",\"" + b + "\"]", null)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.primaryCategoryId").value(a))
+                .andExpect(jsonPath("$.categoryIds[0]").value(a))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        // ana kategori değiştirilebilir; yanıtta ana kategori listenin başında gelir
+        mvc.perform(put(BASE + "/products/" + id(res))
+                        .header("Authorization", "Bearer " + admin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(bodyWithPrimary("[\"" + a + "\",\"" + b + "\"]", b)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.primaryCategoryId").value(b))
+                .andExpect(jsonPath("$.categoryIds[0]").value(b))
+                .andExpect(jsonPath("$.categoryIds.length()").value(2));
+
+        // ana kategori seçili kategorilerin dışındaysa reddedilir
+        mvc.perform(put(BASE + "/products/" + id(res))
+                        .header("Authorization", "Bearer " + admin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(bodyWithPrimary("[\"" + a + "\"]", b)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_CATEGORY"));
+
+        // kategori kalmayınca ana kategori de kalmaz
+        mvc.perform(put(BASE + "/products/" + id(res))
+                        .header("Authorization", "Bearer " + admin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(bodyWithPrimary("[]", null)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.primaryCategoryId").doesNotExist());
+    }
+
     @Test
     void unknownCategoryIsRejected() throws Exception {
         mvc.perform(post(BASE + "/products")

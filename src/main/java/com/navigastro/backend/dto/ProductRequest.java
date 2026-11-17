@@ -9,6 +9,7 @@ import java.util.UUID;
 
 public record ProductRequest(
         List<UUID> categoryIds,
+        UUID primaryCategoryId,
         @NotEmpty Map<String, String> name,
         Map<String, String> description,
         Map<String, String> ingredients,

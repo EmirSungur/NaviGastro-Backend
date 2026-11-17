@@ -7,6 +7,7 @@ import com.navigastro.backend.entity.Product;
 import com.navigastro.backend.entity.Tag;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -14,6 +15,7 @@ import java.util.UUID;
 public record ProductResponse(
         UUID id,
         List<UUID> categoryIds,
+        @Nullable UUID primaryCategoryId,
         Map<String, String> name,
         @Nullable Map<String, String> description,
         @Nullable Map<String, String> ingredients,
@@ -36,10 +38,33 @@ public record ProductResponse(
         Instant createdAt,
         Instant updatedAt) {
 
+    /** Ana kategori: kayıtlı olan, yoksa (ör. ana kategori silinmişse) sırası en önde olan kategori. */
+    private static @Nullable UUID effectivePrimary(Product product) {
+        return product.getCategories().stream()
+                .filter(c -> c.getId().equals(product.getPrimaryCategoryId()))
+                .findFirst()
+                .or(() -> product.getCategories().stream()
+                        .min(Comparator.comparing(Category::getSortOrder).thenComparing(Category::getId)))
+                .map(Category::getId)
+                .orElse(null);
+    }
+
+    /** Kategori kimlikleri: ana kategori başta, kalanlar kategori sırasına göre. */
+    private static List<UUID> orderedCategoryIds(Product product, @Nullable UUID primary) {
+        return product.getCategories().stream()
+                .sorted(Comparator.<Category, Boolean>comparing(c -> !c.getId().equals(primary))
+                        .thenComparing(Category::getSortOrder)
+                        .thenComparing(Category::getId))
+                .map(Category::getId)
+                .toList();
+    }
+
     public static ProductResponse from(Product product) {
+        UUID primary = effectivePrimary(product);
         return new ProductResponse(
                 product.getId(),
-                product.getCategories().stream().map(Category::getId).toList(),
+                orderedCategoryIds(product, primary),
+                primary,
                 product.getName(),
                 product.getDescription(),
                 product.getIngredients(),

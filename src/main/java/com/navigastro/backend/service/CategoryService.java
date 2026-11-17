@@ -79,5 +79,6 @@ public class CategoryService {
         if (r.sortOrder() != null) category.setSortOrder(r.sortOrder());
         if (r.isActive() != null) category.setIsActive(r.isActive());
         if (r.isWide() != null) category.setIsWide(r.isWide());
+        if (r.autoImage() != null) category.setAutoImage(r.autoImage());
     }
 }
