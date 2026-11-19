@@ -49,6 +49,12 @@ public class GlobalExceptionHandler {
     /** Beklenmeyen hatada ayrıntı sızdırma, sunucuda logla. */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleUnexpected(Exception ex) {
+        // Yanlış içerik türü (415), desteklenmeyen yöntem (405), eksik parametre (400) gibi istemci hataları 500 olmamalı.
+        if (ex instanceof org.springframework.web.ErrorResponse er
+                && HttpStatus.resolve(er.getStatusCode().value()) instanceof HttpStatus status
+                && status.is4xxClientError()) {
+            return build(status, status.getReasonPhrase(), ErrorCode.VALIDATION_FAILED, Map.of());
+        }
         log.error("Beklenmeyen hata", ex);
         return build(HttpStatus.INTERNAL_SERVER_ERROR, "Beklenmeyen bir hata oluştu", ErrorCode.INTERNAL_ERROR, null);
     }
