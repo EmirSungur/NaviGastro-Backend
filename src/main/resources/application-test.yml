@@ -16,6 +16,6 @@ navigastro:
   jwt:
     secret: test-only-secret-0123456789012345678901234567890123456789
   cors:
-    allowed-origins: http://localhost:3000
+    allowed-origins: http://localhost:3000,http://localhost:3001 # 3001: Playwright E2E frontend'i (.env.test)
   uploads:
     dir: ./target/test-uploads
