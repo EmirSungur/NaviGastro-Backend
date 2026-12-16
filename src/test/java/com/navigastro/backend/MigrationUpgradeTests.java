@@ -2,6 +2,7 @@ package com.navigastro.backend;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.navigastro.backend.config.FlywayConfig;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
@@ -11,6 +12,7 @@ import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 /**
  * Migration'lar boş veritabanında sıfırdan çalışır; ayrıca dolu bir veritabanı yükseltilirken veri doğru taşınır.
@@ -122,6 +124,32 @@ class MigrationUpgradeTests {
                   and not exists (select 1 from product_categories pc
                                   where pc.product_id = p.id and pc.category_id = p.primary_category_id)
                 """)).isEqualTo("0");
+    }
+
+    @Test
+    void v21ReplacesOldDemoAccountWithPublicDemoAccount() throws Exception {
+        flyway("20").migrate();
+        // Eski içerikle kurulmuş veritabanını taklit et: demo yöneticisi kişisel bir e-postayla duruyor.
+        exec("update users set email = 'eski-kisisel@ornek.dev', password_hash = 'eski-hash' "
+                + "where id = '162d3568-9195-4fa6-b73a-494cd82a2fa3'");
+
+        assertThat(flyway("latest").migrate().success).isTrue();
+
+        String q = "select %s from users where id = '162d3568-9195-4fa6-b73a-494cd82a2fa3'";
+        assertThat(scalar(q.formatted("email"))).isEqualTo("demo@navigastro.dev");
+        assertThat(new BCryptPasswordEncoder().matches("demo1234", scalar(q.formatted("password_hash")))).isTrue();
+        assertThat(scalar("select count(*) from users where email = 'eski-kisisel@ornek.dev'")).isEqualTo("0");
+    }
+
+    @Test
+    void oldV3ChecksumIsRealignedSoValidationPasses() throws Exception {
+        flyway("latest").migrate();
+        exec("update flyway_schema_history set checksum = " + FlywayConfig.V3_OLD_CHECKSUM + " where version = '3'");
+        assertThat(flyway("latest").validateWithResult().validationSuccessful).isFalse();
+
+        FlywayConfig.realignAnonymizedSeedChecksum(flyway("latest"));
+
+        assertThat(flyway("latest").validateWithResult().validationSuccessful).isTrue();
     }
 
     @Test

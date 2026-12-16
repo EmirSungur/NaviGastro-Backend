@@ -92,9 +92,10 @@ class SuperAdminAdvancedTests {
     void defaultPasswordFlagListsOnlySeedAccounts() throws Exception {
         mvc.perform(get("/api/superadmin/users").param("flag", "defaultPassword").header("Authorization", auth))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.total").value(2))
+                .andExpect(jsonPath("$.total").value(3))
                 .andExpect(jsonPath("$.items[*].email").value(hasItem("test@navigastro.dev")))
-                .andExpect(jsonPath("$.items[*].email").value(hasItem("superadmin@navigastro.dev")));
+                .andExpect(jsonPath("$.items[*].email").value(hasItem("superadmin@navigastro.dev")))
+                .andExpect(jsonPath("$.items[*].email").value(hasItem("demo@navigastro.dev")));
     }
 
     @Test

@@ -10,7 +10,8 @@
 -- Görsellerin kendisi backend ile birlikte paketlenir:
 --   src/main/resources/seed-images/restaurants/<restoran-id>/...
 --
--- Giriş: demo@navigastro.dev
+-- Giriş (herkese açık demo hesabı): demo@navigastro.dev / demo1234
+-- Prod'da ProdBootstrap şifresi bilinen bu hesabı kapatır (bkz. SeedAccounts).
 
 -- Kullanıcı
 insert into users (id, email, username, password_hash) values

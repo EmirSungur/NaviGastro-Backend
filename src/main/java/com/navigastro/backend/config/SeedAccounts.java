@@ -6,7 +6,10 @@ import java.util.Map;
 public final class SeedAccounts {
 
     public static final Map<String, String> DEFAULT_PASSWORDS =
-            Map.of("test@navigastro.dev", "test1234", "superadmin@navigastro.dev", "superadmin123");
+            Map.of(
+                    "test@navigastro.dev", "test1234",
+                    "superadmin@navigastro.dev", "superadmin123",
+                    "demo@navigastro.dev", "demo1234");
 
     private SeedAccounts() {}
 }
